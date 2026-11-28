@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    # El PR de auditoría apunta a la rama de ensayo, no a main. El chequeo
+    # completo tiene que correr ahí también. main sigue igual.
+    branches: [main, cursor/scans-sepolia-3d2a]
 
 permissions:
   contents: read

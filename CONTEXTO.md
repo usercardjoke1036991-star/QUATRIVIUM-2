@@ -53,7 +53,7 @@ Despliegue, solo con orden explícita: `CONFIRM_MAINNET=yes npm run deploy:arbit
 
 ## Estado
 
-Rama `cursor/soberania-contratos-8e15`, continuada en `cursor/paris-mora-safe-3d2a`. Hardhat 515 en verde. Foundry 93 en verde con `FOUNDRY_PROFILE=ci` (invariantes 256 / 204800 / 0 reversiones). El mapa de commits está en `HANDOFF.md`.
+Rama `cursor/soberania-contratos-8e15`, continuada en `cursor/paris-mora-safe-3d2a`. Hardhat 516 en verde. Foundry 94 en verde con `FOUNDRY_PROFILE=ci` (invariantes 256 / 204800 / 0 reversiones). El mapa de commits está en `HANDOFF.md`.
 
 Abierto, sin arreglar: dos hallazgos bajos del alta (segunda cuenta, y `soltarPadrino` si el padre viniera vacío). NIP-17/44 sigue sin hacerse: `prepareNostrPayload` en `utils/sovereignSurface.ts` devuelve null. `tmp` quedó en 0.2.7. `image-size` sigue alto: la 2.0.3 rompe el paquete de Android.
 
