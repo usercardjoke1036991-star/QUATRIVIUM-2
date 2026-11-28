@@ -8,7 +8,7 @@ Reserva: nivel 10 o más, bloqueo de 30 días, tope del 12 % anual pagado del bo
 
 Sin Rust y sin pruebas de conocimiento cero. Sin servidor y sin tienda de aplicaciones. El mensaje privado por Nostr está oculto: no hay cifrado NIP-17/44.
 
-El detalle cerrado, el mapa y lo que falta están en `HANDOFF.md`. Hardhat 515 en verde, Foundry 93 en verde (`FOUNDRY_PROFILE=ci`, invariantes 256 corridas, 204800 llamadas, 0 reversiones). Credit y Reserva salen iguales en Forge y en Hardhat (Paris, sin CBOR): Credit 23151 bytes, 1425 libres de 24576. Reserva 10114 bytes, 14462 libres. Un pago de 40 generaciones usó 1253797 de gas.
+El detalle cerrado, el mapa y lo que falta están en `HANDOFF.md`. Hardhat 516 en verde, Foundry 94 en verde (`FOUNDRY_PROFILE=ci`, invariantes 256 corridas, 204800 llamadas, 0 reversiones). Credit y Reserva salen iguales en Forge y en Hardhat (Paris, sin CBOR): Credit 23151 bytes, 1425 libres de 24576, sha256 `d07ea902a85e4b00`. Reserva 10114 bytes, 14462 libres, sha256 `d05b0fb2254ec6b5`. El harness mide 24356, sha256 `12015fb27b30b223`. Un pago de 40 generaciones usó 1253797 de gas.
 
 ## Probar
 

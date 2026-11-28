@@ -7,6 +7,8 @@ function hasUnsavedChanges(draft, saved) {
 }
 
 describe('Guardar stays off until something changes', function () {
+  // El idioma no usa borrador: la fila llama a setLang y se guarda al momento.
+
   it('treats equal snapshots as clean and a field change as dirty', function () {
     const saved = { commission: false, signup: false };
     expect(hasUnsavedChanges(saved, saved)).to.equal(false);
@@ -18,7 +20,6 @@ describe('Guardar stays off until something changes', function () {
     const util = fs.readFileSync(path.join(root, 'utils', 'unsavedChanges.ts'), 'utf8');
     expect(util).to.include('export function hasUnsavedChanges');
     const screens = [
-      'components/LanguageSelector.tsx',
       'components/ThemeToggle.tsx',
       'components/AuthMethodPicker.tsx',
       'components/ProfileSettings.tsx',

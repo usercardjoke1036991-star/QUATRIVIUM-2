@@ -80,9 +80,9 @@ Todas en `cursor/soberania-contratos-8e15`. PR: https://github.com/usercardjoke1
 
 ## 5. Números
 
-Medidos en esta rama con `allowUnlimitedContractSize: false`, `evmVersion` Paris en Hardhat y `evm_version = "paris"` más `cbor_metadata = false` en Foundry. El `deployedBytecode` de Forge y el de Hardhat coinciden (mismo hash). `QuatriviumCredit`: 23151 bytes, 1425 libres de 24576. `QuatriviumReserva`: 10114 bytes, 14462 libres. El harness de prueba: 24356 bytes, 220 libres. Un pago de 40 generaciones: 1253797 de gas, por debajo de 3 000 000.
+Medidos en esta rama con `allowUnlimitedContractSize: false`, `evmVersion` Paris en Hardhat y `evm_version = "paris"` más `cbor_metadata = false` en Foundry. El `deployedBytecode` de Forge y el de Hardhat coinciden (mismo hash). Corregir tres comentarios con UTF-8 doble no cambió el bytecode. `QuatriviumCredit`: 23151 bytes, 1425 libres de 24576, sha256 `d07ea902a85e4b00`. `QuatriviumReserva`: 10114 bytes, 14462 libres, sha256 `d05b0fb2254ec6b5`. El harness de prueba: 24356 bytes, 220 libres, sha256 `12015fb27b30b223`. Un pago de 40 generaciones: 1253797 de gas, por debajo de 3 000 000.
 
-Hardhat: 515 pruebas en verde, 0 fallos. Foundry con `FOUNDRY_PROFILE=ci`: 93 pruebas en verde, 0 fallos. Tres invariantes: 256 corridas, 204800 llamadas, 0 reversiones.
+Hardhat: 516 pruebas en verde, 0 fallos. Foundry con `FOUNDRY_PROFILE=ci`: 94 pruebas en verde, 0 fallos. Tres invariantes: 256 corridas, 204800 llamadas, 0 reversiones.
 
 Slither 0.11.6, compilación de Hardhat ya hecha, `fail_on: high`: 25 resultados, 0 altos, 0 medios, 15 bajos, 10 optimizaciones. Ninguno es un fallo explotable: los bajos son lecturas sin chequeo de cero, bucles de fama acotados a 40, reentradas benignas o de evento bajo `nonReentrant`, y el aviso a Reserva con gas limitado. Las optimizaciones (constant/immutable) no se aplican para no cambiar el bytecode. `npm audit`: 33 avisos (5 bajos, 27 moderados, 1 alto, 0 críticos) tras fijar `pbkdf2` en 3.1.7. El alto sigue siendo `image-size`: la 2.0.3 rompe el paquete de Android. `npm audit fix` sin filtro sube Hardhat a 2.30 y Expo de parche mayor; no se aplicó. `tmp` está en 0.2.7. Expo, Metro, Hardhat y solc no subieron de versión mayor.
 

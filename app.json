@@ -30,7 +30,6 @@
       "package": "com.quatrivium.sovereign",
       "versionCode": 4,
       "allowBackup": false,
-      "usesCleartextTraffic": false,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",

@@ -129,6 +129,29 @@ contract QuatriviumTanda2Test is Tanda1Base {
         assertEq(credit.penalizacionesAcumuladas(eva), credit.penalizacionPorMora(), "no se repite");
     }
 
+    /// La primera liquidación, ya pasados los 30 días y sin marca previa, aplica la quita una sola vez.
+    function test_liquidacion_pasado_dia_30_sin_marca_previa() public {
+        address eva = _user("eva31", address(0));
+        _borrow(eva, 1);
+        uint256 rep = credit.reputacion(eva);
+        (,, uint256 venc,,,) = credit.usuarios(eva);
+        assertEq(credit.prestamosMorosos(eva), 0);
+        vm.warp(venc + 30 days + 1);
+        assertFalse(credit.esMoroso(eva), "nadie la marco");
+        assertTrue(_liquida(complice, eva), "primera liquidacion tardia");
+        assertTrue(credit.esMoroso(eva));
+        assertEq(credit.prestamosMorosos(eva), 1);
+        assertEq(credit.reputacion(eva), 0, "quita fija en la misma liquidacion");
+        assertEq(credit.penalizacionesAcumuladas(eva), credit.penalizacionPorMora());
+        (uint256 nivel,,) = credit.obtenerProgresoUsuario(eva);
+        assertEq(nivel, 1, "el nivel no baja");
+        assertFalse(_liquida(complice, eva), "no se puede liquidar otra vez");
+        assertEq(credit.penalizacionesAcumuladas(eva), credit.penalizacionPorMora(), "la quita no se duplica");
+        credit.marcarMorosoSiVencido(eva);
+        assertEq(credit.penalizacionesAcumuladas(eva), credit.penalizacionPorMora());
+        assertEq(rep, 100);
+    }
+
     /// Pagar la deuda entera antes del día 30 no aplica la quita fija.
     function test_pago_antes_de_30_dias_no_quita_reputacion() public {
         address eva = _user("eva30", address(0));

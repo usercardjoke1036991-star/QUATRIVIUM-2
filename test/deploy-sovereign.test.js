@@ -124,7 +124,12 @@ describe('Despliegue soberano local', function () {
     await expect(assertOfficialSequencerCode(sequencerProvider())).to.not.be.rejected;
   });
 
-  function founderProvider({ code = '0x6001600055', threshold = null, owners = null, throwSafe = false } = {}) {
+  function founderProvider({
+    code = '0x6001600055',
+    threshold = null,
+    owners = null,
+    throwSafe = false,
+  } = {}) {
     const coder = ethers.AbiCoder.defaultAbiCoder();
     return {
       async getCode() {

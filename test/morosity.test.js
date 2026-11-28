@@ -219,6 +219,25 @@ describe('QuatriviumCredit - Morosity', function () {
     await expect(contract.connect(user).solicitarPrestamo(tokenAddr, 0)).to.be.reverted;
   });
 
+  it('applies the flat penalty on the first liquidation after day 30 without a prior mora mark', async () => {
+    const { token, contract, owner, user, extra, tokenAddr } = await deployProtocol();
+    await seedPool(token, contract, owner, '500');
+    await registerAndFund(token, contract, user);
+    await contract.connect(user).solicitarPrestamo(tokenAddr, 0);
+    const due = Number((await contract.usuarios(user.address)).vencimiento);
+    expect(await contract.esMoroso(user.address)).to.equal(false);
+    expect(await contract.reputacion(user.address)).to.equal(100n);
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 30 * 24 * 3600 + 1]);
+    await contract.connect(extra).liquidate(user.address, tokenAddr);
+    expect(await contract.esMoroso(user.address)).to.equal(true);
+    expect(await contract.prestamosMorosos(user.address)).to.equal(1n);
+    expect(await contract.reputacion(user.address)).to.equal(0n);
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(200n);
+    expect((await contract.obtenerProgresoUsuario(user.address))[0]).to.equal(1n);
+    await expect(contract.connect(extra).liquidate(user.address, tokenAddr)).to.be.reverted;
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(200n);
+  });
+
   it('skips the flat reputation penalty when the debt is repaid before day 30', async () => {
     const { token, contract, owner, user, extra, tokenAddr, contractAddr } = await deployProtocol();
     await seedPool(token, contract, owner, '500');

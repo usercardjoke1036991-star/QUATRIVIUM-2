@@ -50,7 +50,9 @@ export const AppWindow: React.FC<AppWindowProps> = ({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const scrollHeight = Math.max(240, windowHeight - insets.top - insets.bottom - (lead ? 132 : 96));
+  // En borde a borde el inset a veces llega en 0 y el último botón queda bajo la barra.
+  const bottomGap = Math.max(insets.bottom, 24);
+  const scrollHeight = Math.max(240, windowHeight - insets.top - bottomGap - (lead ? 132 : 96));
   const scrollRef = useRef<ScrollView>(null);
   const frameRef = useRef<View>(null);
   const scrollY = useRef(0);
@@ -118,7 +120,8 @@ export const AppWindow: React.FC<AppWindowProps> = ({
             automaticallyAdjustKeyboardInsets
             contentContainerStyle={[
               styles.body,
-              keyboardPad > 0 ? { paddingBottom: 24 + keyboardPad } : null,
+              { paddingBottom: 96 + bottomGap },
+              keyboardPad > 0 ? { paddingBottom: 24 + keyboardPad + bottomGap } : null,
             ]}
             showsVerticalScrollIndicator
             nestedScrollEnabled

@@ -52,11 +52,11 @@ Rama `cursor/soberania-contratos-8e15`. La medición de este apartado es la de e
 
 | Pieza | Bytes | Libres |
 | --- | --- | --- |
-| QuatriviumCredit (Forge y Hardhat, mismo bytecode Paris) | 23151 | 1425 |
-| QuatriviumReserva (Forge y Hardhat, mismo bytecode) | 10114 | 14462 |
-| QuatriviumCreditHarness | 24356 | 220 |
+| QuatriviumCredit (Forge y Hardhat, mismo bytecode Paris, sha256 `d07ea902a85e4b00`) | 23151 | 1425 |
+| QuatriviumReserva (Forge y Hardhat, mismo bytecode, sha256 `d05b0fb2254ec6b5`) | 10114 | 14462 |
+| QuatriviumCreditHarness (sha256 `12015fb27b30b223`) | 24356 | 220 |
 
-Un pago de 40 generaciones usó 1253797 de gas (el test lo imprime y exige menos de 3 000 000). Foundry con `FOUNDRY_PROFILE=ci`: 93 pruebas en verde, 0 fallos. Los invariantes corrieron 256 veces, 204800 llamadas y 0 reversiones. Hardhat: 515 pruebas en verde, 0 fallos.
+Un pago de 40 generaciones usó 1253797 de gas (el test lo imprime y exige menos de 3 000 000). Foundry con `FOUNDRY_PROFILE=ci`: 94 pruebas en verde, 0 fallos. Los invariantes corrieron 256 veces, 204800 llamadas y 0 reversiones. Hardhat: 516 pruebas en verde, 0 fallos.
 
 Slither 0.11.6 sobre el bytecode Paris de esta rama: 25 resultados, 0 altos, 0 medios, 15 bajos, 10 optimizaciones. Los medios que no eran un fallo llevan `slither-disable-next-line` con el motivo en la misma línea. Los 15 bajos, uno por uno:
 
@@ -104,7 +104,7 @@ Un PIN de 6 dígitos solo tiene 1 000 000 de combinaciones. La protección real 
 
 Fecha de la revisión inicial: 10 de noviembre de 2026 (America/Caracas).
 
-Fecha de la revisión de la última medición: 28 de noviembre de 2026, rama `cursor/paris-mora-safe-3d2a` sobre `9a9153c`. Medición de ahora: Hardhat 515 en verde, Foundry 93 en verde. Credit 23151 bytes (1425 libres). Reserva 10114 bytes. El identificador de 32 hex que empieza por 54 y acaba en ec es público y sigue en el historial de `main`; no está en esta punta y no se reescribe aquí.
+Fecha de la revisión de la última medición: 28 de noviembre de 2026, rama `cursor/paris-mora-safe-3d2a` sobre `9a9153c`. Medición de ahora: Hardhat 516 en verde, Foundry 94 en verde. Los 17 idiomas tienen 926 claves iguales. Credit 23151 bytes (1425 libres, sha256 `d07ea902a85e4b00`). Reserva 10114 bytes (sha256 `d05b0fb2254ec6b5`). El harness 24356 (sha256 `12015fb27b30b223`). Tres comentarios con UTF-8 doble no movieron esos hashes. El identificador de 32 hex que empieza por 54 y acaba en ec es público y sigue en el historial de `main`; no está en esta punta y no se reescribe aquí.
 
 La clave del historial (commits `10553d4` y `dc40f15`, archivo `.env.worker.example`) ya fue revocada. No está en el árbol. El valor no se copia y la historia no se reescribe.
 
