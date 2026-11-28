@@ -9,5 +9,6 @@ description = "LUSD público de Arbitrum One y nombres de casilla local del aute
 regexTarget = "secret"
 regexes = [
   '''(?i)(?:0x)?93b346b6bc2548da6a1e7d98e9a421b42541425b''',
-  '''qc_totp_(?:secret|wrap|step)(?:_mono|_run)?_v1''',
+  '''qc_totp_[A-Za-z0-9_.]+''',
+  '''qc\.totp\.[A-Za-z0-9_.]+''',
 ]
