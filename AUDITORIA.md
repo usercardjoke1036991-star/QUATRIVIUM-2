@@ -58,7 +58,7 @@ Rama `cursor/soberania-contratos-8e15`. La medición de este apartado es la de e
 
 Un pago de 40 generaciones usó 1253797 de gas (el test lo imprime y exige menos de 3 000 000). Foundry con `FOUNDRY_PROFILE=ci`: 93 pruebas en verde, 0 fallos. Los invariantes corrieron 256 veces, 204800 llamadas y 0 reversiones. Hardhat: 515 pruebas en verde, 0 fallos.
 
-Slither no se volvió a ejecutar en esta ronda; el recuento de 25 hallazgos queda como historia, no como medición de este árbol. Los medios que no eran un fallo llevan `slither-disable-next-line` con el motivo en la misma línea. Los 15 bajos de la pasada anterior, uno por uno:
+Slither 0.11.6 sobre el bytecode Paris de esta rama: 25 resultados, 0 altos, 0 medios, 15 bajos, 10 optimizaciones. Los medios que no eran un fallo llevan `slither-disable-next-line` con el motivo en la misma línea. Los 15 bajos, uno por uno:
 
 1. `missing-zero-check` en `QuatriviumReserva.constructor`, `famaCaja`. Aceptado. Token, fundador, credit y alta ya revierten si son cero. La caja de fama puede ir vacía en el deploy. No se toca Reserva.
 2. `missing-zero-check` en `QuatriviumFamaLib.altaRegistrada`, el usuario. Aceptado. Es una lectura: si el usuario es cero, `registroHecho` no está y la función devuelve false. No escribe.
@@ -78,7 +78,7 @@ Slither no se volvió a ejecutar en esta ronda; el recuento de 25 hallazgos qued
 
 Ninguno de los 15 se marcó como arreglado: cambiarlos o reordenar el cobro movería Alta, Reserva o el pago. Los 10 de optimización (`constant` / `immutable`) no cambian el comportamiento.
 
-`npm audit` del árbol completo: 34 avisos (5 bajos, 28 moderados, 1 alto, 0 críticos). El alto que queda es `image-size` (0.6.3–2.0.2): la 2.0.3 rompe la lectura de PNG al exportar Android, así que no hay override. `tmp` quedó en 0.2.7. Expo, Metro, Hardhat y solc no subieron de versión mayor. `handlebars` de desarrollo está en 4.7.10, fuera del rango vulnerable.
+`npm audit` del árbol completo: 33 avisos (5 bajos, 27 moderados, 1 alto, 0 críticos) después de fijar `pbkdf2` en 3.1.7. El alto que queda es `image-size` (0.6.3–2.0.2): la 2.0.3 rompe la lectura de PNG al exportar Android, así que no hay override. `tmp` quedó en 0.2.7. Expo, Metro, Hardhat y solc no subieron de versión mayor. `handlebars` de desarrollo está en 4.7.10, fuera del rango vulnerable.
 
 ### Candado
 
