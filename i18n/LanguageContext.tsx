@@ -1,14 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Alert, I18nManager } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { detectDeviceLang, isRtl, LANGUAGES, type Lang } from './languages';
+import { detectDeviceLang, isRtl, type Lang } from './languages';
+import { LANG_CHOSEN_KEY, LANG_STORAGE_KEY, resolveStoredLanguage } from './languageStore';
 import { translations, type TranslationKey } from './translations';
 import { setTxErrorLang } from '../utils/txErrors';
 
 I18nManager.allowRTL(true);
-
-const STORAGE_KEY = 'quatrivium.lang';
-const CHOSEN_KEY = 'quatrivium.langChosen';
 
 type Vars = Record<string, string | number>;
 
@@ -56,13 +54,11 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setLangReady(true);
     };
     const watchdog = setTimeout(finish, 3000);
-    Promise.all([AsyncStorage.getItem(STORAGE_KEY), AsyncStorage.getItem(CHOSEN_KEY)])
+    Promise.all([AsyncStorage.getItem(LANG_STORAGE_KEY), AsyncStorage.getItem(LANG_CHOSEN_KEY)])
       .then(([saved, chosen]) => {
-        if (saved && LANGUAGES.some((item) => item.code === saved)) {
-          const next = saved as Lang;
-          setLangState(next);
-          applyRtl(next);
-        }
+        const next = resolveStoredLanguage(saved, detectDeviceLang());
+        setLangState(next);
+        applyRtl(next);
         setLangChosen(chosen === '1');
       })
       .catch(() => {})
@@ -78,7 +74,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const persistLang = useCallback((next: Lang, announceRtl: boolean) => {
     setLangState(next);
-    AsyncStorage.setItem(STORAGE_KEY, next).catch(() => {});
+    AsyncStorage.setItem(LANG_STORAGE_KEY, next).catch(() => {});
     const needsRestart = applyRtl(next);
     if (announceRtl && needsRestart) {
       Alert.alert(lookup(next, 'language'), lookup(next, 'rtlNeedsRestart'));
@@ -96,7 +92,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (next: Lang) => {
       persistLang(next, true);
       setLangChosen(true);
-      AsyncStorage.setItem(CHOSEN_KEY, '1').catch(() => {});
+      AsyncStorage.setItem(LANG_CHOSEN_KEY, '1').catch(() => {});
     },
     [persistLang]
   );

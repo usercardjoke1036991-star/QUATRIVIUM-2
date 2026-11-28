@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, View, StyleSheet, TouchableOpacity } from 'react-native';
-import { LANGUAGES, type Lang } from '../i18n/languages';
+import React from 'react';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { LANGUAGES } from '../i18n/languages';
 import { useI18n } from '../i18n/LanguageContext';
 import { useTheme } from '../theme/ThemeContext';
 import { AppIcon } from './icons';
@@ -9,13 +9,6 @@ import { AppText } from './AppText';
 export const LanguageSelector: React.FC<{ hideLabel?: boolean }> = ({ hideLabel = false }) => {
   const { lang, setLang, t, rtl } = useI18n();
   const { colors } = useTheme();
-  const [draft, setDraft] = useState<Lang>(lang);
-
-  useEffect(() => {
-    setDraft(lang);
-  }, [lang]);
-
-  const dirty = draft !== lang;
 
   return (
     <View style={styles.wrap}>
@@ -25,7 +18,7 @@ export const LanguageSelector: React.FC<{ hideLabel?: boolean }> = ({ hideLabel 
         </AppText>
       )}
       {LANGUAGES.map((item) => {
-        const active = item.code === draft;
+        const active = item.code === lang;
         return (
           <TouchableOpacity
             key={item.code}
@@ -37,7 +30,7 @@ export const LanguageSelector: React.FC<{ hideLabel?: boolean }> = ({ hideLabel 
                 flexDirection: rtl ? 'row-reverse' : 'row',
               },
             ]}
-            onPress={() => setDraft(item.code)}
+            onPress={() => setLang(item.code)}
           >
             <AppText style={styles.flag}>{item.flag}</AppText>
             <View style={styles.optionTextWrap}>
@@ -62,20 +55,6 @@ export const LanguageSelector: React.FC<{ hideLabel?: boolean }> = ({ hideLabel 
           </TouchableOpacity>
         );
       })}
-      <TouchableOpacity
-        disabled={!dirty}
-        onPress={() => {
-          if (!dirty) return;
-          setLang(draft);
-          Alert.alert(t('ready'), t('settingsSaved'));
-        }}
-        style={[styles.save, { backgroundColor: colors.connect }, !dirty && styles.disabled]}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !dirty }}
-        accessibilityLabel={t('settingsSave')}
-      >
-        <AppText style={styles.saveText}>{t('settingsSave')}</AppText>
-      </TouchableOpacity>
     </View>
   );
 };
@@ -117,19 +96,5 @@ const styles = StyleSheet.create({
   optionSub: {
     fontSize: 11,
     marginTop: 1,
-  },
-  save: {
-    marginTop: 8,
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: 'center',
-  },
-  saveText: {
-    color: '#111',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  disabled: {
-    opacity: 0.45,
   },
 });
