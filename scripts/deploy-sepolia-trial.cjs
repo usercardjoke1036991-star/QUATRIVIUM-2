@@ -66,7 +66,10 @@ async function deploySafe(deployer, owners) {
   if (!proxy) throw new Error('El factory del Safe no devolvió la dirección del proxy.');
   const live = new ethers.Contract(
     proxy,
-    ['function getThreshold() view returns (uint256)', 'function getOwners() view returns (address[])'],
+    [
+      'function getThreshold() view returns (uint256)',
+      'function getOwners() view returns (address[])',
+    ],
     deployer
   );
   const threshold = await live.getThreshold();
@@ -119,8 +122,12 @@ async function main() {
 
   const tokenAddr = await token.getAddress();
   await (await token.mint(deployer.address, ethers.parseEther('1000'))).wait();
-  await (await token.connect(deployer).approve(await out.credit.getAddress(), ethers.MaxUint256)).wait();
-  const deposit = await out.credit.connect(deployer).depositarLiquidez(tokenAddr, ethers.parseEther('100'));
+  await (
+    await token.connect(deployer).approve(await out.credit.getAddress(), ethers.MaxUint256)
+  ).wait();
+  const deposit = await out.credit
+    .connect(deployer)
+    .depositarLiquidez(tokenAddr, ethers.parseEther('100'));
   await deposit.wait();
 
   console.log(
@@ -128,7 +135,8 @@ async function main() {
       {
         chainId,
         note: 'LUSD y feed son mocks. El cheque de fundador-contrato de 42161 no se relajó: esta red es 421614.',
-        timeWarp: 'Sepolia no permite adelantar el reloj. La liquidación a 48 h y la quita a 30 días se probaron en Hardhat y Forge, no aquí.',
+        timeWarp:
+          'Sepolia no permite adelantar el reloj. La liquidación a 48 h y la quita a 30 días se probaron en Hardhat y Forge, no aquí.',
         deployer: deployer.address,
         safe: safe.proxy,
         safeTx: safe.txHash,

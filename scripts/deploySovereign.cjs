@@ -51,9 +51,7 @@ async function assertFounderWallet(provider, founder) {
   const shape = await readSafeShape(provider, founder);
   if (!shape) return;
   if (shape.threshold < 2n || shape.owners.length < 3) {
-    throw new Error(
-      'Arbitrum One exige un Safe con umbral de al menos 2 y al menos 3 firmantes.'
-    );
+    throw new Error('Arbitrum One exige un Safe con umbral de al menos 2 y al menos 3 firmantes.');
   }
 }
 

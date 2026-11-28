@@ -76,7 +76,9 @@ function bashQuote(value) {
 /** Artefactos frescos con el Hardhat de este repositorio. */
 function compileWithHardhat() {
   if (!existsSync(hardhatCli)) {
-    console.error('Falta node_modules/hardhat. Ejecuta npm install en la raíz de este repositorio.');
+    console.error(
+      'Falta node_modules/hardhat. Ejecuta npm install en la raíz de este repositorio.'
+    );
     return false;
   }
   const status = run(process.execPath, [
