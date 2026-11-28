@@ -73,10 +73,10 @@ function bashQuote(value) {
   return `'${String(value).replace(/'/g, `'\\''`)}'`;
 }
 
-/** Artefactos frescos con el Hardhat 2 de Magno, no el del directorio padre. */
+/** Artefactos frescos con el Hardhat de este repositorio. */
 function compileWithHardhat() {
   if (!existsSync(hardhatCli)) {
-    console.error('Falta Magno/node_modules/hardhat. Ejecuta npm install en Magno.');
+    console.error('Falta node_modules/hardhat. Ejecuta npm install en la raíz de este repositorio.');
     return false;
   }
   const status = run(process.execPath, [

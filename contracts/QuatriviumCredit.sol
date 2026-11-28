@@ -153,6 +153,8 @@ contract QuatriviumCredit is ReentrancyGuard {
     mapping(address => uint256) public penalizacionesAcumuladas;
     /// @notice Principal que `liquidate` ya castigó y que el deudor todavía debe. Sus pagos lo devuelven al pool.
     mapping(address => uint256) public castigado;
+    /// @notice La quita fija de reputación de esta mora ya se aplicó. Se borra al cerrar el préstamo.
+    mapping(address => bool) internal castigoReputacionHecho;
 
     struct ProgresoNivel {
         uint256 nivelActual;
@@ -676,6 +678,7 @@ contract QuatriviumCredit is ReentrancyGuard {
         usuarios[deudor].tasaAplicadaBP = 0;
         delete planPago[deudor];
         delete moraDesde[deudor];
+        castigoReputacionHecho[deudor] = false;
         progresoUsuarios[deudor].ultimoPrestamoTimestamp = block.timestamp;
         prestamosCerrados[deudor] += 1;
         if (esMoroso[deudor]) {
@@ -729,6 +732,7 @@ contract QuatriviumCredit is ReentrancyGuard {
         if (_estaVencido(deudor)) {
             plan.enPlazo = false;
             _aplicarMoraSiVencido(deudor);
+            _aplicarCastigoReputacionMora(deudor);
         }
 
         stableTokens[token].safeTransferFrom(deudor, address(this), pago);
@@ -830,6 +834,7 @@ contract QuatriviumCredit is ReentrancyGuard {
     function _aplicarPenalizacionDiaria(address usuario) internal {
         uint256 desde = moraDesde[usuario];
         if (!esMoroso[usuario] || desde < 1 || block.timestamp <= desde + GRACIA_MORA) return;
+        _aplicarCastigoReputacionMora(usuario);
         uint256 dias = (block.timestamp - desde - GRACIA_MORA) / 1 days;
         uint256 ya = moraDiasCobrados[usuario];
         if (dias <= ya) return;
@@ -852,10 +857,24 @@ contract QuatriviumCredit is ReentrancyGuard {
         emit MorosityUpdated(usuario, true);
     }
 
+    /// @dev La quita fija espera a GRACIA_MORA desde el vencimiento. Una vez por mora.
+    ///      Pagar la deuda entera antes de ese plazo borra la marca y no llega a aplicarse.
+    function _aplicarCastigoReputacionMora(address usuario) internal {
+        if (castigoReputacionHecho[usuario] || !esMoroso[usuario]) return;
+        uint256 desde = moraDesde[usuario];
+        if (desde < 1 || block.timestamp <= desde + GRACIA_MORA) return;
+        castigoReputacionHecho[usuario] = true;
+        uint256 quita = penalizacionPorMora;
+        penalizacionesAcumuladas[usuario] += quita;
+        reputacion[usuario] = reputacion[usuario] > quita ? reputacion[usuario] - quita : 0;
+        emit ReputationUpdated(usuario, reputacion[usuario]);
+    }
+
     function marcarMorosoSiVencido(address usuario) external nonReentrant {
         require(usuarios[usuario].montoActivo > 0 && _estaVencido(usuario), "not due");
         _aplicarPenalizacionDiaria(usuario);
         _aplicarMoraSiVencido(usuario);
+        _aplicarCastigoReputacionMora(usuario);
     }
 
     /// @dev answer 0 = sequencer arriba. La caída sale de la ronda anterior, no de un contador.
@@ -935,9 +954,8 @@ contract QuatriviumCredit is ReentrancyGuard {
         castigado[deudor] = principalRestante;
 
         _aplicarMoraSiVencido(deudor);
-        penalizacionesAcumuladas[deudor] += penalizacionPorMora;
-        reputacion[deudor] = reputacion[deudor] > penalizacionPorMora ? reputacion[deudor] - penalizacionPorMora : 0;
-        emit ReputationUpdated(deudor, reputacion[deudor]);
+        // La quita fija de reputación no sale aquí a las 48 h: espera GRACIA_MORA.
+        _aplicarCastigoReputacionMora(deudor);
 
         emit LiquidationExecuted(msg.sender, deudor, tokenAddress, restante, 0);
         emit LoanLiquidated(deudor, msg.sender, tokenAddress, restante);

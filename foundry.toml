@@ -6,11 +6,16 @@ out = "forge-out"
 cache_path = "forge-cache"
 libs = ["node_modules", "lib"]
 solc_version = "0.8.24"
-evm_version = "cancun"
+# Igual que hardhat.config.cjs (evmVersion paris). No usar cancun: el artefacto de las pruebas
+# tiene que ser el que Hardhat despliega, sin PUSH0.
+evm_version = "paris"
 optimizer = true
 optimizer_runs = 1
 via_ir = true
 bytecode_hash = "none"
+# Hardhat pone appendCBOR: false. Sin esto Forge añade 12 bytes de versión de solc
+# y el código desplegado no coincide con el artefacto de Hardhat.
+cbor_metadata = false
 revert_strings = "strip"
 auto_detect_solc = false
 fs_permissions = [{ access = "read", path = "./" }]

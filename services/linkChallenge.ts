@@ -11,7 +11,11 @@ import { storeSlot } from '../utils/storeSlot';
 export const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 /** Tiempo de cadena para enviar la prueba, desde el bloque de inicio. */
 export const LINK_TTL_SECONDS = 3600;
-/** Bloques encima del de la transferencia antes de aceptarla (Arbitrum: unos 5 s). */
+/**
+ * 20 bloques de Arbitrum son unos 5 s de inclusión del sequencer, no el asentamiento en L1.
+ * Subir a 60 sigue fiándose del mismo sequencer y no añade finalidad. La defensa es que dos
+ * RPC distintos devuelvan el mismo recibo con el Transfer exacto (token, origen, destino y monto).
+ */
 export const LINK_CONFIRMATIONS = 20;
 /** Tope de bloques a revisar: 1 h de Arbitrum son unos 14 400; el tope deja margen. */
 export const LINK_MAX_SCAN_BLOCKS = 40_000;

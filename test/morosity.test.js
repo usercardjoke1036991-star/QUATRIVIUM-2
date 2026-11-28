@@ -84,7 +84,9 @@ describe('QuatriviumCredit - Morosity', function () {
     await ethers.provider.send('evm_increaseTime', [30 * 24 * 3600 + 3 * 24 * 3600]);
     await ethers.provider.send('evm_mine');
     await contract.marcarMorosoSiVencido(user.address);
-    expect(await contract.reputacion(user.address)).to.equal(70n);
+    // 3 días × 10 × nivel 1, más la quita fija de 200. Parte de 100, así que queda en 0.
+    expect(await contract.reputacion(user.address)).to.equal(0n);
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(230n);
     expect(await contract.esMoroso(user.address)).to.equal(true);
     expect(await contract.dispersionCongelada(user.address)).to.equal(true);
   });
@@ -181,5 +183,62 @@ describe('QuatriviumCredit - Morosity', function () {
     await advanceCooldown();
     await expect(contract.connect(owner).solicitarPrestamo(tokenAddr, 0)).to.not.be.reverted;
     expect(await token.balanceOf(contractAddr)).to.be.gt(0n);
+  });
+
+  it('does not cut reputation at the 48h liquidation and cuts the flat penalty once after 30 days', async () => {
+    const { token, contract, owner, user, extra, tokenAddr } = await deployProtocol();
+    await seedPool(token, contract, owner, '500');
+    await registerAndFund(token, contract, user);
+    await contract.connect(user).solicitarPrestamo(tokenAddr, 0);
+    let debt = await contract.obtenerDeuda(user.address);
+    await contract.connect(user).pagarPrestamo(tokenAddr, debt.total);
+    expect(await contract.reputacion(user.address)).to.equal(200n);
+    await advanceCooldown();
+    await contract.connect(user).solicitarPrestamo(tokenAddr, 0);
+    const info = await contract.usuarios(user.address);
+    const due = Number(info.vencimiento);
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 48 * 3600 + 1]);
+    await ethers.provider.send('evm_mine');
+    await contract.connect(extra).liquidate(user.address, tokenAddr);
+    expect(await contract.reputacion(user.address)).to.equal(200n);
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(0n);
+    await expect(contract.connect(extra).liquidate(user.address, tokenAddr)).to.be.reverted;
+    expect(await contract.reputacion(user.address)).to.equal(200n);
+
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 30 * 24 * 3600]);
+    await contract.marcarMorosoSiVencido(user.address);
+    expect(await contract.reputacion(user.address)).to.equal(200n);
+
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 30 * 24 * 3600 + 1]);
+    await contract.marcarMorosoSiVencido(user.address);
+    expect(await contract.reputacion(user.address)).to.equal(0n);
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(200n);
+    await contract.marcarMorosoSiVencido(user.address);
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(200n);
+    expect(await contract.esMoroso(user.address)).to.equal(true);
+    await expect(contract.connect(user).solicitarPrestamo(tokenAddr, 0)).to.be.reverted;
+  });
+
+  it('skips the flat reputation penalty when the debt is repaid before day 30', async () => {
+    const { token, contract, owner, user, extra, tokenAddr, contractAddr } = await deployProtocol();
+    await seedPool(token, contract, owner, '500');
+    await registerAndFund(token, contract, user);
+    await contract.connect(user).solicitarPrestamo(tokenAddr, 0);
+    const info = await contract.usuarios(user.address);
+    const due = Number(info.vencimiento);
+    const rep = await contract.reputacion(user.address);
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 48 * 3600 + 1]);
+    await ethers.provider.send('evm_mine');
+    await contract.connect(extra).liquidate(user.address, tokenAddr);
+    const debt = await contract.obtenerDeuda(user.address);
+    await token.mint(user.address, debt.total);
+    await token.connect(user).approve(contractAddr, ethers.MaxUint256);
+    await contract.connect(user).pagarPrestamo(tokenAddr, debt.total);
+    expect(await contract.reputacion(user.address)).to.equal(rep);
+    expect(await contract.esMoroso(user.address)).to.equal(false);
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 40 * 24 * 3600]);
+    await ethers.provider.send('evm_mine');
+    expect(await contract.reputacion(user.address)).to.equal(rep);
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(0n);
   });
 });

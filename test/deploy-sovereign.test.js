@@ -2,12 +2,14 @@ const { expect } = require('chai');
 const { ethers } = require('hardhat');
 const {
   assertDeployConfig,
+  assertFounderWallet,
   deploySovereign,
   ZERO,
   SEQUENCER_ARBITRUM_ONE,
 } = require('../scripts/deploySovereign.cjs');
 const {
   assertOfficialLusd,
+  assertOfficialSequencerCode,
   LUSD_ARBITRUM_ONE,
 } = require('../scripts/deploy-arbitrum-sovereign.cjs');
 
@@ -96,5 +98,69 @@ describe('Despliegue soberano local', function () {
     expect(await out.alta.credit()).to.equal(await out.credit.getAddress());
     expect(await out.apk.fundador()).to.equal(founder.address);
     expect(await out.credit.ownerList(2)).to.equal(signers[2].address);
+  });
+
+  function sequencerProvider({ code = '0x6001600055', round = `0x${'ab'.repeat(160)}` } = {}) {
+    return {
+      async getCode() {
+        return code;
+      },
+      async call() {
+        return round;
+      },
+    };
+  }
+
+  it('exige código y una respuesta de latestRoundData de cinco palabras', async function () {
+    await expect(assertOfficialSequencerCode(sequencerProvider({ code: '0x' }))).to.be.rejectedWith(
+      /feed oficial/
+    );
+    await expect(
+      assertOfficialSequencerCode(sequencerProvider({ round: '0x' }))
+    ).to.be.rejectedWith(/feed oficial/);
+    await expect(
+      assertOfficialSequencerCode(sequencerProvider({ round: `0x${'11'.repeat(32)}` }))
+    ).to.be.rejectedWith(/feed oficial/);
+    await expect(assertOfficialSequencerCode(sequencerProvider())).to.not.be.rejected;
+  });
+
+  function founderProvider({ code = '0x6001600055', threshold = null, owners = null, throwSafe = false } = {}) {
+    const coder = ethers.AbiCoder.defaultAbiCoder();
+    return {
+      async getCode() {
+        return code;
+      },
+      async call({ data }) {
+        if (throwSafe) throw new Error('revert');
+        if (threshold == null) throw new Error('no safe');
+        if (data.startsWith(ethers.id('getThreshold()').slice(0, 10))) {
+          return coder.encode(['uint256'], [threshold]);
+        }
+        return coder.encode(['address[]'], [owners]);
+      },
+    };
+  }
+
+  it('en 42161 el fundador es un contrato y, si es Safe, al menos 2 de 3', async function () {
+    const eoa = '0x5023bf46dB7458B9bb9152a7ffE64f195CD1a047';
+    const safe = '0x1111111111111111111111111111111111111111';
+    const owners = [
+      '0x0000000000000000000000000000000000000002',
+      '0x0000000000000000000000000000000000000003',
+      '0x0000000000000000000000000000000000000004',
+    ];
+    await expect(assertFounderWallet(founderProvider({ code: '0x' }), eoa)).to.be.rejectedWith(
+      /contrato/
+    );
+    await expect(assertFounderWallet(founderProvider({ throwSafe: true }), safe)).to.not.be
+      .rejected;
+    await expect(
+      assertFounderWallet(founderProvider({ threshold: 1, owners }), safe)
+    ).to.be.rejectedWith(/Safe/);
+    await expect(
+      assertFounderWallet(founderProvider({ threshold: 2, owners: owners.slice(0, 2) }), safe)
+    ).to.be.rejectedWith(/Safe/);
+    await expect(assertFounderWallet(founderProvider({ threshold: 2, owners }), safe)).to.not.be
+      .rejected;
   });
 });

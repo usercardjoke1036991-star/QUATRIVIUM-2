@@ -25,12 +25,14 @@ contract QuatriviumPolvoTest is Tanda1Base {
         vm.warp(venc + 48 hours + 1);
         uint256 out0 = credit.outstandingLoans(tok);
         uint256 pen0 = credit.penalizacionesAcumuladas(a);
+        uint256 rep0 = credit.reputacion(a);
         uint256 n;
         for (uint256 i; i < 5; i++) {
             if (_liquida(a)) n++;
         }
         assertEq(n, 0, "castigos sobre polvo");
         assertEq(credit.penalizacionesAcumuladas(a), pen0, "penalizaciones sin cambio");
+        assertEq(credit.reputacion(a), rep0, "el polvo no quita reputacion");
         assertEq(credit.castigado(a), 0, "castigado");
         assertEq(credit.outstandingLoans(tok), out0, "sin efecto contable");
         vm.prank(a, a);

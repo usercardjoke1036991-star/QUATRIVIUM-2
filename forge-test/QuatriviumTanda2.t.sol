@@ -104,7 +104,7 @@ contract QuatriviumTanda2Test is Tanda1Base {
         assertFalse(credit.dispersionCongelada(padre), "pagado se descongela");
     }
 
-    /// Un moroso ya marcado también pierde la reputación al castigarlo.
+    /// A las 48 h el pool se protege y la reputación sigue. La quita fija espera los 30 días, una sola vez.
     function test_castigo_de_moroso_marcado_descuenta_reputacion() public {
         address eva = _user("eva", address(0));
         _borrow(eva, 1);
@@ -112,10 +112,40 @@ contract QuatriviumTanda2Test is Tanda1Base {
         credit.marcarMorosoSiVencido(eva);
         uint256 rep = credit.reputacion(eva);
         assertEq(rep, 100);
+        (,, uint256 venc,,,) = credit.usuarios(eva);
         _vencerMas(eva, 48 hours + 1);
         assertTrue(_liquida(complice, eva));
-        assertEq(credit.reputacion(eva), 0, "reputacion tras el castigo");
+        assertEq(credit.reputacion(eva), rep, "a las 48 h la reputacion sigue");
+        assertEq(credit.penalizacionesAcumuladas(eva), 0, "sin quita fija a las 48 h");
         assertEq(credit.prestamosMorosos(eva), 1, "un impago contado una vez");
+        vm.warp(venc + 30 days);
+        credit.marcarMorosoSiVencido(eva);
+        assertEq(credit.reputacion(eva), rep, "en el instante de los 30 dias aun no");
+        vm.warp(venc + 30 days + 1);
+        credit.marcarMorosoSiVencido(eva);
+        assertEq(credit.reputacion(eva), 0, "quita fija al pasar la gracia");
+        assertEq(credit.penalizacionesAcumuladas(eva), credit.penalizacionPorMora(), "exactamente una quita");
+        credit.marcarMorosoSiVencido(eva);
+        assertEq(credit.penalizacionesAcumuladas(eva), credit.penalizacionPorMora(), "no se repite");
+    }
+
+    /// Pagar la deuda entera antes del día 30 no aplica la quita fija.
+    function test_pago_antes_de_30_dias_no_quita_reputacion() public {
+        address eva = _user("eva30", address(0));
+        _borrow(eva, 1);
+        (,, uint256 total,) = credit.obtenerDeuda(eva);
+        (,, uint256 venc,,,) = credit.usuarios(eva);
+        uint256 rep = credit.reputacion(eva);
+        _vencerMas(eva, 48 hours + 1);
+        assertTrue(_liquida(complice, eva));
+        token.mint(eva, total);
+        vm.prank(eva, eva);
+        credit.pagarPrestamo(tok, total);
+        assertEq(credit.reputacion(eva), rep, "pago antes de 30 dias");
+        assertFalse(credit.esMoroso(eva));
+        vm.warp(venc + 30 days + 7 days);
+        assertEq(credit.reputacion(eva), rep, "despues de la gracia ya no hay mora que castigar");
+        assertEq(credit.penalizacionesAcumuladas(eva), 0);
     }
 
     /// El castigado sigue moroso: no entra en la Reserva.
