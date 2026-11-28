@@ -28,9 +28,9 @@ La escalera de 1000 niveles y los porcentajes de arriba no se tocan sin una orde
 
 | Archivo | Rol |
 | --- | --- |
-| `contracts/QuatriviumCredit.sol` | Préstamos, pool, interés, liquidación, admins, sequencer, fondo. Forge (runtime): 22734 bytes, 1842 libres de 24576. Hardhat (`deployedBytecode`): 22999 bytes, 1577 libres. |
+| `contracts/QuatriviumCredit.sol` | Préstamos, pool, interés, liquidación, admins, sequencer, fondo. Paris, el mismo bytecode en Forge y Hardhat: 23151 bytes, 1425 libres de 24576. |
 | `contracts/QuatriviumAlta.sol` | Alta de 4 LUSD. |
-| `contracts/QuatriviumReserva.sol` | Bloqueos y bote. |
+| `contracts/QuatriviumReserva.sol` | Bloqueos y bote. Mismo bytecode en Forge y Hardhat: 10114 bytes, 14462 libres de 24576. |
 | `contracts/QuatriviumFamaCaja.sol` | Fama, canje y racha. |
 | `contracts/libraries/QuatriviumFamaLib.sol` | Reparto y seguro. |
 | `contracts/QuatriviumApk.sol` | Historial de hashes. Solo el fundador publica. |
@@ -53,7 +53,7 @@ Despliegue, solo con orden explícita: `CONFIRM_MAINNET=yes npm run deploy:arbit
 
 ## Estado
 
-Rama `cursor/soberania-contratos-8e15`. Hardhat 499, Foundry 92. El mapa de commits está en `HANDOFF.md`.
+Rama `cursor/soberania-contratos-8e15`, continuada en `cursor/paris-mora-safe-3d2a`. Hardhat 515 en verde. Foundry 93 en verde con `FOUNDRY_PROFILE=ci` (invariantes 256 / 204800 / 0 reversiones). El mapa de commits está en `HANDOFF.md`.
 
 Abierto, sin arreglar: dos hallazgos bajos del alta (segunda cuenta, y `soltarPadrino` si el padre viniera vacío). NIP-17/44 sigue sin hacerse: `prepareNostrPayload` en `utils/sovereignSurface.ts` devuelve null. `tmp` quedó en 0.2.7. `image-size` sigue alto: la 2.0.3 rompe el paquete de Android.
 

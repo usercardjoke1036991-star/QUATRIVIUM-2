@@ -52,13 +52,13 @@ Rama `cursor/soberania-contratos-8e15`. La medición de este apartado es la de e
 
 | Pieza | Bytes | Libres |
 | --- | --- | --- |
-| QuatriviumCredit (forge, runtime) | 22734 | 1842 |
-| QuatriviumCredit (Hardhat, deployedBytecode) | 22999 | 1577 |
-| QuatriviumCreditHarness | 24204 | 372 |
+| QuatriviumCredit (Forge y Hardhat, mismo bytecode Paris) | 23151 | 1425 |
+| QuatriviumReserva (Forge y Hardhat, mismo bytecode) | 10114 | 14462 |
+| QuatriviumCreditHarness | 24356 | 220 |
 
-Un pago de 40 generaciones usó 1250095 de gas (el test lo imprime y exige menos de 3 000 000). Foundry con `FOUNDRY_PROFILE=ci`: 92 pruebas en verde. Los invariantes corrieron 256 veces, 204800 llamadas y 0 reversiones. Hardhat: 499 pruebas en verde.
+Un pago de 40 generaciones usó 1253797 de gas (el test lo imprime y exige menos de 3 000 000). Foundry con `FOUNDRY_PROFILE=ci`: 93 pruebas en verde, 0 fallos. Los invariantes corrieron 256 veces, 204800 llamadas y 0 reversiones. Hardhat: 515 pruebas en verde, 0 fallos.
 
-Slither, compilación nueva, `fail_on: high`: 25 resultados, 0 altos, 0 medios, 15 bajos, 10 de optimización. Los medios que no eran un fallo llevan `slither-disable-next-line` con el motivo en la misma línea. No se cambió la lógica de `_soloEOA`, Alta ni Reserva. Los 15 bajos, uno por uno:
+Slither no se volvió a ejecutar en esta ronda; el recuento de 25 hallazgos queda como historia, no como medición de este árbol. Los medios que no eran un fallo llevan `slither-disable-next-line` con el motivo en la misma línea. Los 15 bajos de la pasada anterior, uno por uno:
 
 1. `missing-zero-check` en `QuatriviumReserva.constructor`, `famaCaja`. Aceptado. Token, fundador, credit y alta ya revierten si son cero. La caja de fama puede ir vacía en el deploy. No se toca Reserva.
 2. `missing-zero-check` en `QuatriviumFamaLib.altaRegistrada`, el usuario. Aceptado. Es una lectura: si el usuario es cero, `registroHecho` no está y la función devuelve false. No escribe.
@@ -104,7 +104,7 @@ Un PIN de 6 dígitos solo tiene 1 000 000 de combinaciones. La protección real 
 
 Fecha de la revisión inicial: 10 de noviembre de 2026 (America/Caracas).
 
-Fecha de la revisión de la última medición: 19 de noviembre de 2026, base `d7bff24` más la tanda B1 (sin billetera externa y QA-T2-01). Rama `cursor/soberania-contratos-8e15`. Medición de ahora: Hardhat 499, Foundry 92. Credit en forge (runtime): 22734 bytes, 1842 libres de 24576. Credit en Hardhat (`deployedBytecode`): 22999 bytes, 1577 libres de 24576.
+Fecha de la revisión de la última medición: 28 de noviembre de 2026, rama `cursor/paris-mora-safe-3d2a` sobre `9a9153c`. Medición de ahora: Hardhat 515 en verde, Foundry 93 en verde. Credit 23151 bytes (1425 libres). Reserva 10114 bytes. El identificador de 32 hex que empieza por 54 y acaba en ec es público y sigue en el historial de `main`; no está en esta punta y no se reescribe aquí.
 
 La clave del historial (commits `10553d4` y `dc40f15`, archivo `.env.worker.example`) ya fue revocada. No está en el árbol. El valor no se copia y la historia no se reescribe.
 
@@ -683,7 +683,7 @@ Cada archivo seguido de git en esta rama se revisó al menos por nombre, tipo y,
 - `services/userProfile.ts` — revisado: sí
 - `services/verificationFeeReceipt.ts` — borrado: solo lo usaba ese hook.
 - `services/walletAuth.ts` — revisado: sí
-- `services/walletHandoff.ts` — revisado: sí
+- `services/walletHandoff.ts` — borrado: la app ya no abre una billetera externa.
 - `services/walletOpenEscape.ts` — revisado: sí
 - `services/walletSession.ts` — revisado: sí
 - `slither.config.json` — revisado: sí

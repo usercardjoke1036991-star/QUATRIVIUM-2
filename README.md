@@ -8,7 +8,7 @@ Reserva: nivel 10 o más, bloqueo de 30 días, tope del 12 % anual pagado del bo
 
 Sin Rust y sin pruebas de conocimiento cero. Sin servidor y sin tienda de aplicaciones. El mensaje privado por Nostr está oculto: no hay cifrado NIP-17/44.
 
-El detalle cerrado, el mapa y lo que falta están en `HANDOFF.md`. Hardhat 499, Foundry 92. Credit en forge (runtime): 22734 bytes, 1842 libres de 24576. Credit en Hardhat (`deployedBytecode`): 22999 bytes, 1577 libres de 24576.
+El detalle cerrado, el mapa y lo que falta están en `HANDOFF.md`. Hardhat 515 en verde, Foundry 93 en verde (`FOUNDRY_PROFILE=ci`, invariantes 256 corridas, 204800 llamadas, 0 reversiones). Credit y Reserva salen iguales en Forge y en Hardhat (Paris, sin CBOR): Credit 23151 bytes, 1425 libres de 24576. Reserva 10114 bytes, 14462 libres. Un pago de 40 generaciones usó 1253797 de gas.
 
 ## Probar
 
@@ -35,7 +35,7 @@ npm run format:check
 
 ## Pendiente antes de dinero real
 
-Auditoría externa de los contratos. La billetera del fundador tiene que ser de varias firmas o física, y el despliegue no sigue sin `CONFIRM_FOUNDER_WALLET=yes`.
+Auditoría externa de los contratos. En Arbitrum One el fundador (admin 0) tiene que ser un contrato. Si responde como Safe, el umbral es al menos 2 y hay al menos 3 firmantes. El despliegue no sigue sin `CONFIRM_FOUNDER_WALLET=yes`.
 
 ## Pendiente cuando Jose lo ordene
 

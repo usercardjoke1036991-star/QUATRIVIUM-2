@@ -17,6 +17,9 @@ module.exports = {
     version: '0.8.24',
     settings: {
       optimizer: { enabled: true, runs: 1 },
+      // Paris a propósito: Hardhat 2 usa Paris si no se dice, y Forge tiene que emitir el mismo bytecode.
+      // Arbitrum One ejecuta Paris. Cancún mete PUSH0 y los tests dejarían de cubrir el artefacto desplegado.
+      evmVersion: 'paris',
       viaIR: true,
       metadata: { bytecodeHash: 'none', appendCBOR: false },
       // Quita los strings de require() del bytecode para caber en EIP-170.
