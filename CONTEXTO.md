@@ -28,9 +28,9 @@ La escalera de 1000 niveles y los porcentajes de arriba no se tocan sin una orde
 
 | Archivo | Rol |
 | --- | --- |
-| `contracts/QuatriviumCredit.sol` | Préstamos, pool, interés, liquidación, admins, sequencer, fondo. Paris, el mismo bytecode en Forge y Hardhat: 23151 bytes, 1425 libres de 24576. |
+| `contracts/QuatriviumCredit.sol` | Préstamos, pool, interés, liquidación, admins, sequencer, fondo. Paris, el mismo bytecode en Forge y Hardhat: 23151 bytes, 1425 libres de 24576, sha256 `d07ea902a85e4b00`. |
 | `contracts/QuatriviumAlta.sol` | Alta de 4 LUSD. |
-| `contracts/QuatriviumReserva.sol` | Bloqueos y bote. Mismo bytecode en Forge y Hardhat: 10114 bytes, 14462 libres de 24576. |
+| `contracts/QuatriviumReserva.sol` | Bloqueos y bote. Mismo bytecode en Forge y Hardhat: 10114 bytes, 14462 libres de 24576, sha256 `d05b0fb2254ec6b5`. |
 | `contracts/QuatriviumFamaCaja.sol` | Fama, canje y racha. |
 | `contracts/libraries/QuatriviumFamaLib.sol` | Reparto y seguro. |
 | `contracts/QuatriviumApk.sol` | Historial de hashes. Solo el fundador publica. |

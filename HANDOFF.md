@@ -80,7 +80,7 @@ Todas en `cursor/soberania-contratos-8e15`. PR: https://github.com/usercardjoke1
 
 ## 5. Números
 
-Medidos en esta rama con `allowUnlimitedContractSize: false`, `evmVersion` Paris en Hardhat y `evm_version = "paris"` más `cbor_metadata = false` en Foundry. El `deployedBytecode` de Forge y el de Hardhat coinciden (mismo hash). `QuatriviumCredit`: 23151 bytes, 1425 libres de 24576. `QuatriviumReserva`: 10114 bytes, 14462 libres. El harness de prueba: 24356 bytes, 220 libres. Un pago de 40 generaciones: 1253797 de gas, por debajo de 3 000 000.
+Medidos en esta rama con `allowUnlimitedContractSize: false`, `evmVersion` Paris en Hardhat y `evm_version = "paris"` más `cbor_metadata = false` en Foundry. El `deployedBytecode` de Forge y el de Hardhat coinciden (mismo hash). Corregir tres comentarios con UTF-8 doble no cambió el bytecode. `QuatriviumCredit`: 23151 bytes, 1425 libres de 24576, sha256 `d07ea902a85e4b00`. `QuatriviumReserva`: 10114 bytes, 14462 libres, sha256 `d05b0fb2254ec6b5`. El harness de prueba: 24356 bytes, 220 libres, sha256 `12015fb27b30b223`. Un pago de 40 generaciones: 1253797 de gas, por debajo de 3 000 000.
 
 Hardhat: 516 pruebas en verde, 0 fallos. Foundry con `FOUNDRY_PROFILE=ci`: 94 pruebas en verde, 0 fallos. Tres invariantes: 256 corridas, 204800 llamadas, 0 reversiones.
 

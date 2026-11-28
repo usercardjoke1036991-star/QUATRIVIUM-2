@@ -125,7 +125,7 @@ contract QuatriviumCredit is ReentrancyGuard {
     }
     mapping(address => PosicionCredito) public usuarios;
 
-    /// @notice Nodo Unilevel. Registro orgÃ¡nico cuelga del `fundador`.
+    /// @notice Nodo Unilevel. Registro orgánico cuelga del `fundador`.
     mapping(address => Usuario) public redGenealogica;
     mapping(address => uint256) public prestamosCerrados;
     /// @notice True cuando el usuario pagó (no liquidó) un préstamo de nivel 1.
@@ -162,7 +162,7 @@ contract QuatriviumCredit is ReentrancyGuard {
         uint256 ultimoPrestamoTimestamp;
     }
     mapping(address => ProgresoNivel) public progresoUsuarios;
-    /// @notice Ãšltimo hito de 100 cobrado (0, 100, 200â€¦ 1000).
+    /// @notice Último hito de 100 cobrado (0, 100, 200… 1000).
     mapping(address => uint256) public hitoCobrado;
     /// @notice LUSD donado al fundador (no entra al pool).
     mapping(address => uint256) public donado;
@@ -820,7 +820,7 @@ contract QuatriviumCredit is ReentrancyGuard {
         }
     }
 
-    /// @notice El pool es de prÃ©stamo, no un LP redimible. La UI y el contrato coinciden.
+    /// @notice El pool es de préstamo, no un LP redimible. La UI y el contrato coinciden.
     function retirarLiquidez(address, uint256) external pure {
         revert("pool locked");
     }
