@@ -26,12 +26,7 @@ const langs = [
   'ur',
 ];
 
-const FORCE = [
-  'configWarn',
-  'localNoticeNeed',
-  'referralHistoryPartial',
-  'tokenNotEnabled',
-];
+const FORCE = ['configWarn', 'localNoticeNeed', 'referralHistoryPartial', 'tokenNotEnabled'];
 
 const PACK = {
   de: {
