@@ -14,9 +14,9 @@ export const ALTA_ABI = [
 ];
 
 /** Registro Real de una vez: 1 fundador + 1 Reserva + 1 padrino + 1 sello. */
-export const CREDIT_ALTA_USDT = 4;
+export const CREDIT_ALTA_LUSD = 4;
 /** El 1 USDT de sello viaja dentro de los 4 del alta. */
-export const CREDIT_SELLO_USDT = 1;
+export const CREDIT_SELLO_LUSD = 1;
 
 function envAddr(name: string): string {
   return String(process.env[name] || '').trim();

@@ -14,7 +14,7 @@ import { showNotice } from '../utils/appNotice';
 import {
   RESERVA_LOCK_BUTTONS,
   RESERVA_MIN_LEVEL,
-  RESERVA_MIN_LOCK_USDT,
+  RESERVA_MIN_LOCK_LUSD,
   reservaBoostRedBp,
   reservaTramoUsd,
 } from '../constants/reserva';
@@ -66,7 +66,7 @@ export function ReservaSection({
   const { t } = useI18n();
   const { colors } = useTheme();
   const { confirmFunds } = useFundsConfirm();
-  const [amount, setAmount] = useState(String(RESERVA_MIN_LOCK_USDT));
+  const [amount, setAmount] = useState(String(RESERVA_MIN_LOCK_LUSD));
   const [acked, setAcked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<ReservaPreview | null>(null);
@@ -110,7 +110,7 @@ export function ReservaSection({
   const levelOk = userLevel >= RESERVA_MIN_LEVEL;
   const parsed = parsePositiveDecimal(amount);
   const lockUsd = parsed ? Number(parsed) : 0;
-  const amountOk = Number.isFinite(lockUsd) && lockUsd >= RESERVA_MIN_LOCK_USDT;
+  const amountOk = Number.isFinite(lockUsd) && lockUsd >= RESERVA_MIN_LOCK_LUSD;
   const canLock =
     Boolean(walletAddress) &&
     !busy &&
@@ -332,7 +332,7 @@ export function ReservaSection({
               value={amount}
               onChangeText={setAmount}
               keyboardType="decimal-pad"
-              placeholder={String(RESERVA_MIN_LOCK_USDT)}
+              placeholder={String(RESERVA_MIN_LOCK_LUSD)}
               editable={amountEditable}
               placeholderTextColor={colors.textMuted}
               style={[

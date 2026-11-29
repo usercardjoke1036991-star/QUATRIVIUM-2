@@ -47,7 +47,6 @@ import { describeLockFailure, lockWaitCopy, unlockPasswordError } from '../utils
 import { lockStoreFailureText, restoreFailText } from '../utils/lockErrors';
 import { raceMs, reportLockFault, setLockFaultReporter } from '../utils/lockRace';
 import { runGuardedTap } from '../utils/tapGuard';
-import { isValidMasterPassword } from '../utils/passwordPolicy';
 import {
   ensureAppWallet,
   generateSecretPhrase,
@@ -184,7 +183,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
   const [setupStage, setSetupStage] = useState<SetupStage>('welcome');
   const [pendingPin, setPendingPin] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
-  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [unlockMode, setUnlockMode] = useState<UnlockMode>('password');
   const [hasPassword, setHasPassword] = useState(false);
   const [hasPin, setHasPin] = useState(false);
@@ -199,12 +197,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
   const paintLockMs = (ms: number, ticket: number) => {
     if (ticket === lockTicket.current) setLockMs(ms);
   };
-  const [recovering, setRecovering] = useState(false);
-  const [recoverEmail, setRecoverEmail] = useState('');
-  const [recoverCode, setRecoverCode] = useState('');
-  const [recoverSent, setRecoverSent] = useState(false);
-  const [recoverDayLocked] = useState(false);
-  const recoverWait = 0;
   const [sessionReady, setSessionReady] = useState(false);
   const [askingSignIn, setAskingSignIn] = useState(false);
   const [signInExtra, setSignInExtra] = useState(false);
@@ -307,12 +299,10 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
     setLocked(false);
     setAskingSignIn(false);
     setSignInExtra(false);
-    setRecovering(false);
     setSessionReady(false);
     setSessionTaken(false);
     setPendingPin('');
     setPasswordInput('');
-    setPasswordConfirm('');
     setAuthCode('');
     setError('');
   };
@@ -331,7 +321,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
       if (fromSignIn) {
         await finishAuthenticated(keepOnPhone);
       } else if (await resumePhraseRevealIfNeeded()) {
-        setRecovering(false);
         setSessionTaken(false);
       } else {
         let wallet: { address?: string } | null = null;
@@ -363,7 +352,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
         await raceMs(markSessionSaved(), 2500, undefined);
         setLocked(false);
         setNeedsSetup(!(await isPasswordSet()));
-        setRecovering(false);
         setSessionTaken(false);
       }
       setPinDigits('');
@@ -496,7 +484,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
   const beginPasswordSetup = async (pinValue: string) => {
     setPendingPin(pinValue);
     setPasswordInput('');
-    setPasswordConfirm('');
     passwordCommittedRef.current = false;
     setKeepOnPhone(true);
     setSetupStage('credentials');
@@ -647,7 +634,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             if (!(passwordSet || pinSet)) return;
             const bioEnabled = Boolean(bioOnPref && bioStatus.available);
             setNeedsSetup(false);
-            setRecovering(false);
             setHasAuth(authOn);
             setError('');
             if (unlockOn) {
@@ -990,14 +976,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
     }
   };
 
-  const sendRecover = async () => {
-    setError(t('lockRecoverFail'));
-  };
-
-  const submitRecover = async () => {
-    setError(t('lockRecoverFail'));
-  };
-
   const submitRestoreAccount = async () => {
     const username = normalizeUsername(accountUsername);
     if (!isValidSecretPhrase(restorePhrase) || !canSubmitRestorePhrase(restorePhrase)) {
@@ -1138,18 +1116,16 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
   const setup = needsSetup;
   const accountOnPhone = hasPassword;
   const welcomeStage =
-    setup && setupStage === 'welcome' && !recovering && !sessionReady && !accountOnPhone;
-  const phraseRevealStage = setup && setupStage === 'phraseReveal' && !recovering && !sessionReady;
-  const credentialsStage = setup && setupStage === 'credentials' && !recovering && !sessionReady;
+    setup && setupStage === 'welcome' && !sessionReady && !accountOnPhone;
+  const phraseRevealStage = setup && setupStage === 'phraseReveal' && !sessionReady;
+  const credentialsStage = setup && setupStage === 'credentials' && !sessionReady;
   const publicIdentityStage =
-    setup && setupStage === 'publicIdentity' && !recovering && !sessionReady;
+    setup && setupStage === 'publicIdentity' && !sessionReady;
   const entryActions = welcomeActions(accountOnPhone, deviceClaimed);
   const canCreateOnDevice = welcomeShowsCreate(accountOnPhone, deviceClaimed);
   const restoreStage =
-    setup && (setupStage === 'restore' || setupStage === 'signIn') && !recovering && !sessionReady;
+    setup && (setupStage === 'restore' || setupStage === 'signIn') && !sessionReady;
   const signInOnDevice = setupStage === 'signIn';
-  const passwordOk = isValidMasterPassword(passwordInput) && passwordInput === passwordConfirm;
-
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: colors.bg }]}>
       <KeyboardAvoidingView
@@ -1180,11 +1156,9 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
                       ? t('publicIdentityTitle')
                       : phraseRevealStage
                         ? t('createPhrase')
-                        : credentialsStage
+                          : credentialsStage
                           ? t('createCredentialsTitle')
-                          : recovering
-                            ? t('lockRecoverTitle')
-                            : askingSignIn
+                          : askingSignIn
                               ? t('signIn')
                               : t('lockUnlock')}
             </AppText>
@@ -1209,9 +1183,7 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
                           ? t('createPhraseLead')
                           : credentialsStage
                             ? t('createCredentialsLead')
-                            : recovering
-                              ? t('lockRecoverLead')
-                              : askingSignIn && !signInExtra
+                            : askingSignIn && !signInExtra
                                 ? t('signInLead')
                                 : lockMs > 0
                                   ? t(
@@ -1231,7 +1203,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             !welcomeStage &&
             !restoreStage &&
             !publicIdentityStage &&
-            !recovering &&
             setup ? (
               <View style={styles.dots}>
                 {Array.from({ length: PIN_LENGTH }).map((_, index) => (
@@ -1250,7 +1221,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
               </View>
             ) : null}
             {!setup &&
-            !recovering &&
             !sessionReady &&
             (!askingSignIn || signInExtra) &&
             unlockMode === 'pin' ? (
@@ -1340,7 +1310,7 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             </View>
           ) : null}
 
-          {askingSignIn && !signInExtra && !recovering && !sessionReady ? (
+          {askingSignIn && !signInExtra && !sessionReady ? (
             <View style={styles.passwordBlock}>
               <AppTextInput
                 value={accountUsername}
@@ -1397,15 +1367,11 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
                 onPress={() => {
                   setError('');
                   setPasswordInput('');
-                  setPasswordConfirm('');
-                  if (!hasPassword) {
-                    setAskingSignIn(false);
-                    setNeedsSetup(true);
-                    setSetupStage('restore');
-                    setRecovering(false);
-                    return;
-                  }
-                  setRecovering(true);
+                  setAskingSignIn(false);
+                  setNeedsSetup(true);
+                  setSetupStage('restore');
+                  setRestorePhrase('');
+                  setAccountUsername('');
                 }}
                 style={styles.switchMode}
               >
@@ -1726,123 +1692,7 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             </View>
           ) : null}
 
-          {recovering ? (
-            <View style={styles.passwordBlock}>
-              <AppTextInput
-                value={recoverEmail}
-                onChangeText={(value) => setRecoverEmail(value.trim().toLowerCase())}
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="email-address"
-                placeholder={t('emailField')}
-                placeholderTextColor={colors.textMuted}
-                style={[
-                  styles.passwordInput,
-                  {
-                    backgroundColor: colors.inputBg,
-                    borderColor: colors.inputBorder,
-                    color: colors.text,
-                  },
-                ]}
-              />
-              <TouchableOpacity
-                disabled={busy || !recoverEmail || recoverWait > 0 || recoverDayLocked}
-                onPress={() => void sendRecover()}
-                style={[
-                  styles.primary,
-                  { backgroundColor: colors.connect },
-                  (busy || !recoverEmail || recoverWait > 0 || recoverDayLocked) && {
-                    backgroundColor: colors.chip,
-                  },
-                ]}
-              >
-                {busy && !recoverSent ? (
-                  <ActivityIndicator color="#111" />
-                ) : (
-                  <AppText style={styles.primaryText}>
-                    {recoverWait > 0
-                      ? t('otpWait', { seconds: recoverWait })
-                      : t('lockRecoverSend')}
-                  </AppText>
-                )}
-              </TouchableOpacity>
-              {recoverSent ? (
-                <>
-                  <AppTextInput
-                    value={recoverCode}
-                    onChangeText={(value) => setRecoverCode(value.replace(/\D/g, '').slice(0, 6))}
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    placeholder={t('lockRecoverCode')}
-                    placeholderTextColor={colors.textMuted}
-                    style={[
-                      styles.passwordInput,
-                      {
-                        backgroundColor: colors.inputBg,
-                        borderColor: colors.inputBorder,
-                        color: colors.text,
-                      },
-                    ]}
-                  />
-                  <SecretInput
-                    value={passwordInput}
-                    onChangeText={(value) =>
-                      setPasswordInput(value.replace(/\s/g, '').slice(0, PASSWORD_LENGTH))
-                    }
-                    maxLength={PASSWORD_LENGTH}
-                    placeholder={t('lockNewPassword')}
-                  />
-                  <SecretInput
-                    value={passwordConfirm}
-                    onChangeText={(value) =>
-                      setPasswordConfirm(value.replace(/\s/g, '').slice(0, PASSWORD_LENGTH))
-                    }
-                    maxLength={PASSWORD_LENGTH}
-                    placeholder={t('lockPasswordConfirm')}
-                  />
-                  <PasswordRulesHint value={passwordInput} />
-                  <TouchableOpacity
-                    disabled={busy || recoverDayLocked || recoverCode.length !== 6 || !passwordOk}
-                    onPress={() => void submitRecover()}
-                    style={[
-                      styles.primary,
-                      { backgroundColor: colors.connect },
-                      (busy || recoverDayLocked || recoverCode.length !== 6 || !passwordOk) && {
-                        backgroundColor: colors.chip,
-                      },
-                    ]}
-                  >
-                    {busy ? (
-                      <>
-                        <ActivityIndicator color="#111" />
-                        <AppText style={styles.primaryText}>{t('lockKdfWait')}</AppText>
-                      </>
-                    ) : (
-                      <AppText style={styles.primaryText}>{t('saveSession')}</AppText>
-                    )}
-                  </TouchableOpacity>
-                </>
-              ) : null}
-              <TouchableOpacity
-                onPress={() => {
-                  setRecovering(false);
-                  setError('');
-                  setRecoverSent(false);
-                  setPasswordInput('');
-                  setPasswordConfirm('');
-                  if (setup) setSetupStage('welcome');
-                }}
-                style={styles.switchMode}
-              >
-                <AppText style={[styles.switchText, { color: colors.primary }]}>
-                  {t('lockRecoverBack')}
-                </AppText>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-
           {!setup &&
-          !recovering &&
           !sessionReady &&
           (!askingSignIn || signInExtra) &&
           unlockMode === 'authenticator' ? (
@@ -1873,7 +1723,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
           ) : null}
 
           {!setup &&
-          !recovering &&
           !sessionReady &&
           (!askingSignIn || signInExtra) &&
           unlockMode === 'password' ? (
@@ -1906,7 +1755,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
 
           {bioReady &&
           !setup &&
-          !recovering &&
           !sessionReady &&
           (!askingSignIn || signInExtra) &&
           (unlockMode === 'biometric' ||
@@ -1938,7 +1786,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
           ) : null}
 
           {!setup &&
-          !recovering &&
           !sessionReady &&
           !methodQueue.length &&
           (!askingSignIn || signInExtra) &&
@@ -1961,7 +1808,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             </TouchableOpacity>
           ) : null}
           {!setup &&
-          !recovering &&
           !sessionReady &&
           !methodQueue.length &&
           (!askingSignIn || signInExtra) &&
@@ -1985,7 +1831,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             </TouchableOpacity>
           ) : null}
           {!setup &&
-          !recovering &&
           !sessionReady &&
           !methodQueue.length &&
           (!askingSignIn || signInExtra) &&
@@ -2125,7 +1970,7 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             </TouchableOpacity>
           ) : null}
 
-          {sessionTaken && !recovering && !sessionReady ? (
+          {sessionTaken && !sessionReady ? (
             <TouchableOpacity
               onPress={() => {
                 setAskingSignIn(false);
@@ -2146,16 +1991,19 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
           ) : null}
 
           {!setup &&
-          !recovering &&
           !sessionReady &&
           (!askingSignIn || signInExtra) &&
           hasPassword ? (
             <TouchableOpacity
               onPress={() => {
-                setRecovering(true);
+                setAskingSignIn(false);
+                setNeedsSetup(true);
+                setSetupStage('restore');
+                setLocked(false);
                 setError('');
+                setRestorePhrase('');
                 setPasswordInput('');
-                setPasswordConfirm('');
+                setAccountUsername('');
               }}
               style={styles.switchMode}
             >
@@ -2166,7 +2014,6 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
           ) : null}
 
           {!setup &&
-          !recovering &&
           !sessionReady &&
           (!askingSignIn || signInExtra) &&
           unlockMode === 'pin' ? (

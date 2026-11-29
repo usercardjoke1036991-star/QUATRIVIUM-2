@@ -3,7 +3,7 @@ import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-nat
 import { useI18n } from '../i18n/LanguageContext';
 import { useTheme } from '../theme/ThemeContext';
 import { getContractAddress } from '../constants/contractConfig';
-import { FAMA_PER_USDT } from '../constants/fama';
+import { FAMA_PER_LUSD } from '../constants/fama';
 import { fameFromPoolUsd } from '../constants/support';
 import { isContractConfigured } from '../constants/rpcConfig';
 import { useAppMode } from '../wallet/AppModeContext';
@@ -60,7 +60,7 @@ export const PoolSupportSection: React.FC<PoolSupportSectionProps> = ({
       >
         <AppText style={[styles.lead, { color: colors.text }]}>{t('poolPublicLead')}</AppText>
         <AppText style={[styles.locked, { color: colors.textMuted }]}>
-          {t('supportPoolBenefit', { points: String(FAMA_PER_USDT), symbol: tokenSymbol })}
+          {t('supportPoolBenefit', { points: String(FAMA_PER_LUSD), symbol: tokenSymbol })}
         </AppText>
         <AppText style={[styles.locked, { color: colors.textMuted }]}>
           {t('poolLockedNote')}

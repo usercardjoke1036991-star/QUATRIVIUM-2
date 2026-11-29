@@ -37,7 +37,7 @@ import { esperaParaVolverAPedir } from '../utils/creditCooldown';
 import { markLoanFullyPaid } from '../utils/loanPaidMark';
 import { formatCooldown, formatUSD, parsePositiveDecimal } from '../utils/formatters';
 import { milestoneBonusUsd } from '../constants/loanTiers';
-import { FAMA_CANJE_POR_USDT, usdtFromFama } from '../constants/fama';
+import { FAMA_CANJE_POR_LUSD, lusdFromFama } from '../constants/fama';
 import { FAMA_ABI } from '../constants/famaConfig';
 import { useI18n } from '../i18n/LanguageContext';
 import { humanizeTxError } from '../utils/txErrors';
@@ -435,7 +435,7 @@ export const useHomeHandlers = ({
       Alert.alert(t('hubCanje'), t('canjeLegacy'));
       return;
     }
-    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_USDT || fama % FAMA_CANJE_POR_USDT !== 0) {
+    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_LUSD || fama % FAMA_CANJE_POR_LUSD !== 0) {
       Alert.alert(t('amount'), t('invalidAmount'));
       return;
     }
@@ -469,7 +469,7 @@ export const useHomeHandlers = ({
         kind: 'bonus',
         from: '',
         to: walletAddress,
-        amountLabel: formatUSD(usdtFromFama(fama)),
+        amountLabel: formatUSD(lusdFromFama(fama)),
         tokenSymbol: selectedToken.symbol,
         platform: 'Quatrivium',
         timestamp: Date.now(),
@@ -496,7 +496,7 @@ export const useHomeHandlers = ({
       Alert.alert(t('hubCanje'), t('canjeLegacy'));
       return;
     }
-    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_USDT || fama % FAMA_CANJE_POR_USDT !== 0) {
+    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_LUSD || fama % FAMA_CANJE_POR_LUSD !== 0) {
       Alert.alert(t('amount'), t('invalidAmount'));
       return;
     }
@@ -529,7 +529,7 @@ export const useHomeHandlers = ({
         kind: 'bonus',
         from: '',
         to: walletAddress,
-        amountLabel: formatUSD(usdtFromFama(fama)),
+        amountLabel: formatUSD(lusdFromFama(fama)),
         tokenSymbol: selectedToken.symbol,
         platform: 'Quatrivium',
         timestamp: Date.now(),

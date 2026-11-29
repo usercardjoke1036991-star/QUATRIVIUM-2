@@ -355,21 +355,6 @@ export const TokenLogo: React.FC<TokenLogoProps> = ({ symbol, size = 20 }) => {
       </Svg>
     );
   }
-  if (symbol === 'USDC') {
-    return (
-      <Svg width={size} height={size} viewBox="0 0 24 24">
-        <Circle cx="12" cy="12" r="11" fill="#2775CA" />
-        <Circle cx="12" cy="12" r="6.2" stroke="#fff" strokeWidth="1.6" fill="none" />
-        <Path
-          d="M12 8.4v7.2M10.2 10.2h2.4c1.1 0 1.8.7 1.8 1.8s-.7 1.8-1.8 1.8H10.2"
-          stroke="#fff"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </Svg>
-    );
-  }
   if (symbol === 'DAI') {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -379,19 +364,6 @@ export const TokenLogo: React.FC<TokenLogoProps> = ({ symbol, size = 20 }) => {
           stroke="#fff"
           strokeWidth="1.5"
           fill="none"
-        />
-      </Svg>
-    );
-  }
-  if (symbol === 'FDUSD') {
-    return (
-      <Svg width={size} height={size} viewBox="0 0 24 24">
-        <Circle cx="12" cy="12" r="11" fill="#111111" />
-        <Path
-          d="M8.2 8.2h7.6M8.2 12h5.6M8.2 8.2v7.6"
-          stroke="#fff"
-          strokeWidth="1.7"
-          strokeLinecap="round"
         />
       </Svg>
     );

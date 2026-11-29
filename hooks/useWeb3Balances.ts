@@ -148,7 +148,6 @@ export interface UserInfo {
   paused: boolean;
   curveRateBps: number;
   kycDeclarado: boolean;
-  kycExigido: boolean;
   identityBound: boolean;
   deviceHash: string;
   deviceMatches: boolean;
@@ -244,7 +243,6 @@ const EMPTY_USER_INFO: UserInfo = {
   paused: false,
   curveRateBps: 0,
   kycDeclarado: false,
-  kycExigido: false,
   identityBound: false,
   deviceHash: '',
   deviceMatches: true,
@@ -328,7 +326,6 @@ export const useWeb3Balances = (walletAddress: string, selectedToken: Token) => 
           null;
         let isTokenSupported = false;
         let curveRateRead: number | null = null;
-        const kycExigido = false;
         if (isContractConfigured()) {
           try {
             const creditContract = new Contract(getContractAddress(), CONTRACT_ABI, provider);
@@ -371,7 +368,6 @@ export const useWeb3Balances = (walletAddress: string, selectedToken: Token) => 
             ...EMPTY_USER_INFO,
             isTokenSupported,
             curveRateBps: curveRateRead ?? 0,
-            kycExigido,
             identidadExigida: !isDemoAccount(),
             canDonate: false,
             canCanjearFama: false,
@@ -465,7 +461,6 @@ export const useWeb3Balances = (walletAddress: string, selectedToken: Token) => 
               maxLoanLevel: MAX_LOAN_LEVEL,
               canClaimHitos: false,
               isTokenSupported: isOfficialWorldToken(tokenAddress) || isTokenSupported,
-              kycExigido,
               identidadExigida: !isDemoAccount(),
             };
           });
@@ -494,7 +489,6 @@ export const useWeb3Balances = (walletAddress: string, selectedToken: Token) => 
           ...prev,
           isTokenSupported,
           curveRateBps: curveRateRead ?? prev.curveRateBps,
-          kycExigido,
         }));
 
         try {
