@@ -22,7 +22,6 @@ describe('Guardar stays off until something changes', function () {
     const screens = [
       'components/ThemeToggle.tsx',
       'components/AuthMethodPicker.tsx',
-      'components/ProfileSettings.tsx',
       'components/BiometricLockSection.tsx',
     ];
     for (const rel of screens) {

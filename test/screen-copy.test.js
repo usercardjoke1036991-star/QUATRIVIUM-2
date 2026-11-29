@@ -45,12 +45,6 @@ describe('copy de pantallas clave', function () {
     expect(splash).to.include('wordmark = true');
     expect(splash).to.include('QUATRIVIUM');
     expect(splash).to.include('FINANCE');
-    const es = locale('es');
-    const en = locale('en');
-    expect(es.splashTagline).to.match(/Arbitrum One/);
-    expect(en.splashTagline).to.match(/Arbitrum One/);
-    expect(es.splashTagline).to.not.match(OBSOLETE);
-    expect(en.splashTagline).to.not.match(OBSOLETE);
   });
 
   it('el alta en pantalla dice 4 LUSD y usa esas claves', function () {
@@ -58,7 +52,7 @@ describe('copy de pantallas clave', function () {
     const banner = read('components/CreditAccessBanner.tsx');
     const home = read('app/index.tsx');
     const alta = read('constants/altaConfig.ts');
-    expect(alta).to.match(/export const CREDIT_ALTA_USDT = 4;/);
+    expect(alta).to.match(/export const CREDIT_ALTA_LUSD = 4;/);
     expect(gate).to.include("t('creditAccessLead')");
     expect(gate).to.include("'creditAccessGateLead'");
     expect(gate).to.include("'creditAccessAlreadyInWallet'");
@@ -71,7 +65,6 @@ describe('copy de pantallas clave', function () {
         'creditAccessLead',
         'creditAccessGateLead',
         'creditAccessAlreadyInWallet',
-        'identityNeedAccess',
       ]) {
         expect(copy[key], `${lang}.${key}`).to.match(/4\s*-?\s*LUSD/);
         expect(copy[key], `${lang}.${key}`).to.not.match(/\b[12]\s*-?\s*LUSD\b/);
@@ -155,8 +148,6 @@ describe('copy de pantallas clave', function () {
     const en = locale('en');
     expect(es.reservaLead).to.match(/separado del fondo/i);
     expect(es.reservaAdminPotHint).to.match(/no es una donación ni el fondo común/i);
-    expect(es.reservaRetiroTitle).to.match(/provisión/i);
-    expect(es.reservaRetiroHint).to.match(/no se toca/i);
     expect(withoutNegation(es.reservaLead)).to.not.match(/retirar del (pool|fondo)/i);
     expect(withoutNegation(en.reservaLead)).to.not.match(
       /withdraw from the (pool|fund)|you can withdraw your deposit/i

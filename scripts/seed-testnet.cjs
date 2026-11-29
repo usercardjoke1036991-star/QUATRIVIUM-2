@@ -70,7 +70,7 @@ async function main() {
 
   const envPath = path.join(__dirname, '..', '.env');
   upsertEnvKey(envPath, 'EXPO_PUBLIC_CONTRACT_ADDRESS_TESTNET', protocolAddr);
-  upsertEnvKey(envPath, 'EXPO_PUBLIC_USDT_ADDRESS', tokenAddr);
+  upsertEnvKey(envPath, 'EXPO_PUBLIC_LUSD_ADDRESS', tokenAddr);
   upsertEnvKey(envPath, 'USDT_ADDRESS', tokenAddr);
   upsertEnvKey(envPath, 'USDT_FEED', feedAddr);
 

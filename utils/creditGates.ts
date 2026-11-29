@@ -1,4 +1,4 @@
-import { CREDIT_ALTA_USDT, isAltaConfigured } from '../constants/altaConfig';
+import { CREDIT_ALTA_LUSD, isAltaConfigured } from '../constants/altaConfig';
 import { isDemoAccount } from '../constants/rpcConfig';
 
 export type LiveCreditFlags = {
@@ -10,7 +10,7 @@ export function liveNeedsPhrase(phraseBackedUp: boolean): boolean {
   return !phraseBackedUp;
 }
 
-/** Con Alta: 4 USDT también en Demo. Sin Alta: solo Real (legado 2 USDT). */
+/** Con Alta: 4 LUSD también en Demo. Sin Alta: solo Real (legado 2 LUSD). */
 export function liveNeedsAccess(demo: boolean, paidUsd: number, altaPaid = false): boolean {
   if (hasCreditAccess(paidUsd, altaPaid)) return false;
   if (isAltaConfigured()) return true;
@@ -41,21 +41,21 @@ export function identityUnlocked(paidUsd: number, altaPaid = false): boolean {
   return hasCreditAccess(paidUsd, altaPaid);
 }
 
-export const CREDIT_ACCESS_LEGACY_USDT = 2;
-export const CREDIT_ACCESS_USDT = CREDIT_ALTA_USDT;
+export const CREDIT_ACCESS_LEGACY_LUSD = 2;
+export const CREDIT_ACCESS_LUSD = CREDIT_ALTA_LUSD;
 
 export function isHiddenVerificationDonation(_usdAmount: number, _demo?: boolean): boolean {
   return false;
 }
 
 export function accessPayUsdt(): number {
-  return isAltaConfigured() ? CREDIT_ALTA_USDT : CREDIT_ACCESS_LEGACY_USDT;
+  return isAltaConfigured() ? CREDIT_ALTA_LUSD : CREDIT_ACCESS_LEGACY_LUSD;
 }
 
 export function creditAccessPaidUsd(donatedUsd: number, altaPaid = false): number {
   const donated = Number(donatedUsd);
   const gift = Number.isFinite(donated) && donated > 0 ? donated : 0;
-  if (altaPaid) return Math.max(gift, CREDIT_ALTA_USDT);
+  if (altaPaid) return Math.max(gift, CREDIT_ALTA_LUSD);
   return gift;
 }
 
@@ -65,7 +65,7 @@ export function hasCreditAccess(paidUsd: number, altaPaid = false): boolean {
   if (isAltaConfigured()) return false;
   const paid = Number(paidUsd);
   if (!Number.isFinite(paid)) return false;
-  return paid + 1e-9 >= CREDIT_ACCESS_LEGACY_USDT;
+  return paid + 1e-9 >= CREDIT_ACCESS_LEGACY_LUSD;
 }
 
 /** Con Alta, todo lo donado cuenta. Legado sin Alta: los primeros 2 eran la puerta. */
@@ -74,17 +74,17 @@ export function voluntaryDonateUsd(paidUsd: number): number {
   if (!Number.isFinite(paid) || paid <= 0) return 0;
   if (isAltaConfigured()) return paid;
   if (!hasCreditAccess(paid)) return 0;
-  return Math.max(0, paid - CREDIT_ACCESS_LEGACY_USDT);
+  return Math.max(0, paid - CREDIT_ACCESS_LEGACY_LUSD);
 }
 
-/** Con Alta el acceso no pasa por donar. Legado: la primera de 2 USDT era la puerta. */
+/** Con Alta el acceso no pasa por donar. Legado: la primera de 2 LUSD era la puerta. */
 export function classifyDonationKind(
   usdAmount: number,
   isFirstDonation: boolean
 ): 'access' | 'donation' {
   if (isAltaConfigured()) return 'donation';
   const usd = Number(usdAmount);
-  if (isFirstDonation && Number.isFinite(usd) && Math.abs(usd - CREDIT_ACCESS_LEGACY_USDT) < 1e-6) {
+  if (isFirstDonation && Number.isFinite(usd) && Math.abs(usd - CREDIT_ACCESS_LEGACY_LUSD) < 1e-6) {
     return 'access';
   }
   return 'donation';

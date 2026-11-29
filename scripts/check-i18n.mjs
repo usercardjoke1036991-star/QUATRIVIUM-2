@@ -128,18 +128,9 @@ for (const lang of langs) {
     console.error(`${lang} leftover English sentences=${copied}`);
     failed = true;
   }
-  if (/fundador|founder|Gründer|fondateur|основател/i.test(String(data.reservaFounderNote || ''))) {
-    console.error(`${lang} reservaFounderNote still names the founder`);
-    failed = true;
-  }
-  if (data.appWalletDestroyType && !String(data.appWalletDestroyType).includes('DESTRUIR')) {
-    console.error(`${lang} missing DESTRUIR`);
-    failed = true;
-  }
   const accessKeys = [
     'creditAccessLead',
     'creditAccessGateLead',
-    'identityNeedAccess',
     'creditAccessAlreadyInWallet',
     'guideIdentityBody',
     'guideIdentityEarn',

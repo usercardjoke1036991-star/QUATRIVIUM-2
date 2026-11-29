@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 import {
-  CANJE_USDT_BUTTONS,
-  FAMA_CANJE_POR_USDT,
-  FAMA_PER_USDT,
+  CANJE_LUSD_BUTTONS,
+  FAMA_CANJE_POR_LUSD,
+  FAMA_PER_LUSD,
   famaNeededForUsdt,
   maxCanjeUsdt,
 } from '../constants/fama';
@@ -59,8 +59,8 @@ export function FameCanjeSection({
       <AppText style={[styles.meta, { color: colors.textMuted }]}>{t('canjeNoLevelLock')}</AppText>
       <AppText style={[styles.meta, { color: colors.textMuted }]}>
         {t('canjeHow', {
-          fameUsdt: String(FAMA_PER_USDT),
-          rate: String(FAMA_CANJE_POR_USDT),
+          fameUsdt: String(FAMA_PER_LUSD),
+          rate: String(FAMA_CANJE_POR_LUSD),
         })}
       </AppText>
       <AppText style={[styles.stat, { color: colors.text }]}>
@@ -117,7 +117,7 @@ export function FameCanjeSection({
       ) : null}
 
       <View style={styles.row}>
-        {CANJE_USDT_BUTTONS.map((usd) => {
+        {CANJE_LUSD_BUTTONS.map((usd) => {
           const need = famaNeededForUsdt(usd);
           const enabled = canRedeem && !isPaying && need <= available;
           return (

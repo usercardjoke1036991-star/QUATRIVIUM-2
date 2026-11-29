@@ -76,14 +76,14 @@ function runRepoCi() {
       'la dirección de prueba del perfil production no es la Demo viva, o coincide con mainnet'
     );
   }
-  const usdt = String(prod.EXPO_PUBLIC_USDT_ADDRESS || '');
+  const usdt = String(prod.EXPO_PUBLIC_LUSD_ADDRESS || '');
   if (!usdt || lower(usdt) !== lower(liveUsdt) || (demoUsdt && lower(usdt) === lower(demoUsdt))) {
     failures.push('el LUSD de production no coincide con DEPLOYED_MAINNET.usdt');
   }
   const altaSrc = existsSync(resolve(root, 'constants/altaConfig.ts'))
     ? readFileSync(resolve(root, 'constants/altaConfig.ts'), 'utf8')
     : '';
-  if (!/export const CREDIT_ALTA_USDT = 4;/.test(altaSrc)) {
+  if (!/export const CREDIT_ALTA_LUSD = 4;/.test(altaSrc)) {
     failures.push('constants/altaConfig.ts debe cobrar el alta de 4 LUSD');
   }
   const sameAddress = (left, right) => {

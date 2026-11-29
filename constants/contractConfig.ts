@@ -6,11 +6,7 @@ export { getContractAddress };
 
 export function getUsdtAddress(): string {
   if (getRuntimeMode() === 'live') return ARBITRUM_MAINNET.lusd;
-  const fromEnv = (
-    process.env.EXPO_PUBLIC_LUSD_ADDRESS ||
-    process.env.EXPO_PUBLIC_USDT_ADDRESS ||
-    ''
-  ).toLowerCase();
+  const fromEnv = (process.env.EXPO_PUBLIC_LUSD_ADDRESS || '').toLowerCase();
   if (fromEnv && isTestnetOnlyToken(fromEnv)) return fromEnv;
   if (fromEnv && fromEnv.startsWith('0x') && fromEnv !== ARBITRUM_MAINNET.lusd.toLowerCase()) {
     return fromEnv;

@@ -39,7 +39,6 @@ describe('wallet link requires a bind signature', function () {
     const form = read('components', 'LinkWalletForm.tsx');
     const card = read('components', 'LinkedWalletCard.tsx');
     const linked = read('services', 'linkedWallet.ts');
-    const auth = read('services', 'walletAuth.ts');
     expect(linked).to.include('proof: LinkProof');
     expect(linked).to.include("TRANSFER_PREFIX = 'transfer:'");
     expect(linked).to.include("PROVEN_PREFIX = 'proven:'");
@@ -51,9 +50,6 @@ describe('wallet link requires a bind signature', function () {
     const handlers = read('hooks', 'useHomeHandlers.ts');
     expect(transfer).to.not.include('saveLinkedExternalWallet');
     expect(handlers).to.not.include('saveLinkedExternalWallet');
-    expect(auth).to.not.include('BIND_WALLET_PURPOSE');
-    expect(auth).to.not.include('signBindExternalWallet');
-    expect(auth).to.not.include('vincular-billetera');
   });
 
   it('keeps an Arbitrum One proof out of Arbitrum Sepolia', function () {

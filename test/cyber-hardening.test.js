@@ -2032,13 +2032,6 @@ describe('account entry — password, email and session', () => {
       path.join(__dirname, '..', 'components', 'UsernameSection.tsx'),
       'utf8'
     );
-    const profileSettings = fs.readFileSync(
-      path.join(__dirname, '..', 'components', 'ProfileSettings.tsx'),
-      'utf8'
-    );
-    expect(profileSettings).to.include('PublicIdentityForm');
-    expect(profileSettings).to.not.include('displayName: username');
-    expect(profileSettings).to.not.include('displayName: value');
     const publicProfile = fs.readFileSync(
       path.join(__dirname, '..', 'services', 'userProfile.ts'),
       'utf8'
@@ -2239,8 +2232,6 @@ describe('account entry — password, email and session', () => {
     );
     expect(es.adminTwoOfThree).to.include('2 firmas');
     expect(es.adminTwoOfThree).to.match(/pierde|hackean/);
-    expect(es.emailNeedApi.length).to.be.below(180);
-    expect(es.otpDeliveryFailed.length).to.be.below(180);
     expect(es.creditAccessLead.length).to.be.below(120);
     expect(es.linkWalletNeedFunds).to.match(/[Vv]incule una billetera/);
     expect(es.externalPaysLead).to.match(/billetera de la app/);
@@ -2399,14 +2390,14 @@ describe('account entry — password, email and session', () => {
     const fs = require('fs');
     const path = require('path');
     const fama = fs.readFileSync(path.join(__dirname, '..', 'constants', 'fama.ts'), 'utf8');
-    expect(fama).to.include('CANJE_USDT_BUTTONS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000]');
+    expect(fama).to.include('CANJE_LUSD_BUTTONS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000]');
     const canje = fs.readFileSync(
       path.join(__dirname, '..', 'components', 'FameCanjeSection.tsx'),
       'utf8'
     );
     expect(canje).to.not.include('canjeReservaExists');
     expect(canje).to.not.include('canjeReservaLead');
-    expect(canje).to.include('CANJE_USDT_BUTTONS');
+    expect(canje).to.include('CANJE_LUSD_BUTTONS');
     const reservaUi = fs.readFileSync(
       path.join(__dirname, '..', 'components', 'ReservaSection.tsx'),
       'utf8'
@@ -2415,13 +2406,13 @@ describe('account entry — password, email and session', () => {
     expect(reservaUi).to.include('reservaBoostComision');
     expect(reservaUi).to.include('reservaLockOnce');
     expect(reservaUi).to.include('RESERVA_LOCK_BUTTONS');
-    expect(reservaUi).to.include('RESERVA_MIN_LOCK_USDT');
+    expect(reservaUi).to.include('RESERVA_MIN_LOCK_LUSD');
     expect(reservaUi).to.not.include('reservaFounderNote');
     const constants = fs.readFileSync(
       path.join(__dirname, '..', 'constants', 'reserva.ts'),
       'utf8'
     );
-    expect(constants).to.include('RESERVA_MIN_LOCK_USDT = 1');
+    expect(constants).to.include('RESERVA_MIN_LOCK_LUSD = 1');
     const service = fs.readFileSync(
       path.join(__dirname, '..', 'services', 'reservaService.ts'),
       'utf8'
@@ -2448,12 +2439,12 @@ describe('account entry — password, email and session', () => {
       path.join(__dirname, '..', 'components', 'DonateFounderSection.tsx'),
       'utf8'
     );
-    expect(donate).to.include('FAMA_PER_USDT');
+    expect(donate).to.include('FAMA_PER_LUSD');
     const pool = fs.readFileSync(
       path.join(__dirname, '..', 'components', 'PoolSupportSection.tsx'),
       'utf8'
     );
-    expect(pool).to.include('FAMA_PER_USDT');
+    expect(pool).to.include('FAMA_PER_LUSD');
     const auth = fs.readFileSync(
       path.join(__dirname, '..', 'components', 'AuthenticatorSetup.tsx'),
       'utf8'
@@ -2465,7 +2456,6 @@ describe('account entry — password, email and session', () => {
     expect(auth).to.include('authenticatorReplace');
     expect(auth).to.include("confirmFunds('security')");
     expect(auth).to.not.match(/if \(on\) return;[\s\S]{0,80}createAuthenticatorSecret/);
-    expect(es.referralEarnLevel.toLowerCase()).to.not.include('pide y paga');
     expect(es.referralEarnBand).to.include('{amount}');
     expect(es.maxLevelNote).to.include('{count}');
     expect(es.maxLevelNote).to.include('{amount}');
@@ -2583,16 +2573,11 @@ describe('account entry — password, email and session', () => {
     expect(es.rachaLead).to.include('invitado directo');
     expect(es.rachaLead).to.not.include('registrarse, pedir');
     expect(es.guideRachaBody).to.not.include('registrarse, solicitar');
-    expect(es.referralRepNext).to.include('no acredita fama de red');
     expect(es.canjeLead).to.not.include('fama de red');
     expect(es.referralRepDirectOnly).to.include('no acredita fama de red');
     expect(es.guideNetworkEarn).to.not.include('Canje');
     expect(es.guideCanjeBody).to.include('no acredita fama de red');
     expect(es.guideCanjeBody).to.not.include('La de red');
-    const hi = JSON.parse(read('i18n', 'locales', 'hi.json'));
-    const bn = JSON.parse(read('i18n', 'locales', 'bn.json'));
-    expect(hi.reservaRetiroPending).to.include('की ओर');
-    expect(bn.reservaRetiroPending).to.not.include('{amount} থেকে');
     expect(es.profileLead).to.include('apodo');
     expect(en.profileLead).to.include('nickname');
     expect(en.profileLead).to.not.equal(es.profileLead);

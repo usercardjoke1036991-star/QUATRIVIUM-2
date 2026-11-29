@@ -15,7 +15,7 @@ import {
 import { ALTA_ABI, getAltaAddress, isAltaConfigured } from '../constants/altaConfig';
 import { CONTRACT_ABI, ERC20_ABI, getContractAddress } from '../constants/contractConfig';
 import { FAMA_ABI, isFamaAddress } from '../constants/famaConfig';
-import { FAMA_CANJE_POR_USDT } from '../constants/fama';
+import { FAMA_CANJE_POR_LUSD } from '../constants/fama';
 import { isTestnetOnlyToken } from '../constants/arbitrum';
 import {
   assertTrustedRpc,
@@ -646,7 +646,7 @@ export const QuatriviumCreditService = {
   },
 
   canjearFama: async (fama: number) => {
-    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_USDT || fama % FAMA_CANJE_POR_USDT !== 0) {
+    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_LUSD || fama % FAMA_CANJE_POR_LUSD !== 0) {
       throw new Error('invalid-amount');
     }
     const { signer } = await requireInternalSigner();
@@ -660,7 +660,7 @@ export const QuatriviumCreditService = {
   },
 
   canjearFamaRed: async (fama: number) => {
-    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_USDT || fama % FAMA_CANJE_POR_USDT !== 0) {
+    if (!Number.isInteger(fama) || fama < FAMA_CANJE_POR_LUSD || fama % FAMA_CANJE_POR_LUSD !== 0) {
       throw new Error('invalid-amount');
     }
     const { signer } = await requireInternalSigner();
