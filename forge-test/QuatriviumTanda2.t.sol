@@ -152,6 +152,42 @@ contract QuatriviumTanda2Test is Tanda1Base {
         assertEq(rep, 100);
     }
 
+    /// El día 45, sin marca previa, el pago cobra 200 y 15 días × 10 × nivel.
+    function test_pago_dia_45_sin_marca_cobra_fija_y_diaria() public {
+        address eva = _user("eva45", address(0));
+        credit.forceNivel(eva, 4);
+        _borrow(eva, 0);
+        (uint256 nivel,,) = credit.obtenerProgresoUsuario(eva);
+        assertEq(nivel, 4, "el nivel del prestamo");
+        assertFalse(credit.esMoroso(eva));
+        uint256 antes = credit.reputacion(eva);
+        _vencerMas(eva, 45 days);
+        uint256 quita = credit.penalizacionPorMora() + 150 * nivel;
+        _payAll(eva);
+        assertEq(credit.penalizacionesAcumuladas(eva), quita, "200 + 150 por nivel");
+        assertEq(credit.reputacion(eva), antes > quita ? antes - quita : 0, "se descuenta la quita");
+        assertEq(credit.prestamosMorosos(eva), 1);
+        assertFalse(credit.esMoroso(eva), "pagar cierra la mora");
+    }
+
+    /// Marcar el día 45 y pagar después deja la misma quita, sin contarla dos veces.
+    function test_marcar_dia_45_y_pagar_no_duplica_la_quita() public {
+        address eva = _user("eva45b", address(0));
+        credit.forceNivel(eva, 4);
+        _borrow(eva, 0);
+        (uint256 nivel,,) = credit.obtenerProgresoUsuario(eva);
+        _vencerMas(eva, 45 days);
+        credit.marcarMorosoSiVencido(eva);
+        uint256 quita = credit.penalizacionPorMora() + 150 * nivel;
+        assertEq(credit.penalizacionesAcumuladas(eva), quita, "marca y quita diaria juntas");
+        assertEq(credit.prestamosMorosos(eva), 1);
+        assertTrue(credit.esMoroso(eva));
+        _payAll(eva);
+        assertEq(credit.penalizacionesAcumuladas(eva), quita, "el pago no vuelve a cobrar");
+        assertEq(credit.prestamosMorosos(eva), 1, "un solo impago");
+        assertFalse(credit.esMoroso(eva));
+    }
+
     /// Pagar la deuda entera antes del día 30 no aplica la quita fija.
     function test_pago_antes_de_30_dias_no_quita_reputacion() public {
         address eva = _user("eva30", address(0));

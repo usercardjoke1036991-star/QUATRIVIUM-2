@@ -718,6 +718,9 @@ contract QuatriviumCredit is ReentrancyGuard {
     }
 
     function _pagarComo(address deudor, address token, uint256 monto) internal {
+        // La marca (y moraDesde) va antes de la quita diaria. Si no, un pago
+        // posterior a la gracia sin marca previa se salta los 10 puntos por día.
+        _aplicarMoraSiVencido(deudor);
         _aplicarPenalizacionDiaria(deudor);
         (uint256 principalDue, uint256 interesDue, uint256 totalDue, ) = _deudaActual(deudor);
         PlanPago storage plan = planPago[deudor];
@@ -731,7 +734,8 @@ contract QuatriviumCredit is ReentrancyGuard {
         uint256 pago = monto < restante ? monto : restante;
         if (_estaVencido(deudor)) {
             plan.enPlazo = false;
-            _aplicarMoraSiVencido(deudor);
+            // La quita fija ya salió en _aplicarPenalizacionDiaria si pasó la gracia.
+            // castigoReputacionHecho impide contarla otra vez.
             _aplicarCastigoReputacionMora(deudor);
         }
 
@@ -872,8 +876,8 @@ contract QuatriviumCredit is ReentrancyGuard {
 
     function marcarMorosoSiVencido(address usuario) external nonReentrant {
         require(usuarios[usuario].montoActivo > 0 && _estaVencido(usuario), "not due");
-        _aplicarPenalizacionDiaria(usuario);
         _aplicarMoraSiVencido(usuario);
+        _aplicarPenalizacionDiaria(usuario);
         _aplicarCastigoReputacionMora(usuario);
     }
 

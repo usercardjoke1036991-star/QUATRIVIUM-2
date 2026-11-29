@@ -10,7 +10,7 @@ function hasCode(code) {
   return Boolean(code) && code !== '0x' && code !== '0x0';
 }
 
-/** Si el contrato responde como un Safe, exige umbral >= 2 y al menos 3 firmantes. */
+/** Lee umbral y firmantes. null si no responde como un Safe. */
 async function readSafeShape(provider, founder) {
   let thresholdRaw;
   let ownersRaw;
@@ -33,8 +33,9 @@ async function readSafeShape(provider, founder) {
 }
 
 /**
- * En Arbitrum One el fundador (admin 0) tiene que ser un contrato.
- * Si además expone getThreshold/getOwners, tiene que ser un Safe de al menos 2 de 3.
+ * En Arbitrum One el fundador (admin 0) tiene que ser un Safe
+ * con umbral 2 y exactamente 3 firmantes. Si no responde como Safe, se aborta.
+ * Sepolia y la red local no llaman a esta función.
  */
 async function assertFounderWallet(provider, founder) {
   if (!provider || typeof provider.getCode !== 'function') {
@@ -49,9 +50,8 @@ async function assertFounderWallet(provider, founder) {
     );
   }
   const shape = await readSafeShape(provider, founder);
-  if (!shape) return;
-  if (shape.threshold < 2n || shape.owners.length < 3) {
-    throw new Error('Arbitrum One exige un Safe con umbral de al menos 2 y al menos 3 firmantes.');
+  if (!shape || shape.threshold !== 2n || shape.owners.length !== 3) {
+    throw new Error('Arbitrum One exige un Safe con umbral 2 y exactamente 3 firmantes.');
   }
 }
 

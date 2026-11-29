@@ -146,7 +146,7 @@ describe('Despliegue soberano local', function () {
     };
   }
 
-  it('en 42161 el fundador es un contrato y, si es Safe, al menos 2 de 3', async function () {
+  it('en 42161 el fundador es un Safe de umbral 2 y exactamente 3 firmantes', async function () {
     const eoa = '0x5023bf46dB7458B9bb9152a7ffE64f195CD1a047';
     const safe = '0x1111111111111111111111111111111111111111';
     const owners = [
@@ -154,17 +154,28 @@ describe('Despliegue soberano local', function () {
       '0x0000000000000000000000000000000000000003',
       '0x0000000000000000000000000000000000000004',
     ];
+    const cuatro = owners.concat('0x0000000000000000000000000000000000000005');
     await expect(assertFounderWallet(founderProvider({ code: '0x' }), eoa)).to.be.rejectedWith(
       /contrato/
     );
-    await expect(assertFounderWallet(founderProvider({ throwSafe: true }), safe)).to.not.be
-      .rejected;
+    await expect(
+      assertFounderWallet(founderProvider({ throwSafe: true }), safe)
+    ).to.be.rejectedWith(/Safe/);
+    await expect(
+      assertFounderWallet(founderProvider({ threshold: null }), safe)
+    ).to.be.rejectedWith(/Safe/);
     await expect(
       assertFounderWallet(founderProvider({ threshold: 1, owners }), safe)
     ).to.be.rejectedWith(/Safe/);
     await expect(
+      assertFounderWallet(founderProvider({ threshold: 3, owners }), safe)
+    ).to.be.rejectedWith(/umbral 2/);
+    await expect(
       assertFounderWallet(founderProvider({ threshold: 2, owners: owners.slice(0, 2) }), safe)
     ).to.be.rejectedWith(/Safe/);
+    await expect(
+      assertFounderWallet(founderProvider({ threshold: 2, owners: cuatro }), safe)
+    ).to.be.rejectedWith(/exactamente 3/);
     await expect(assertFounderWallet(founderProvider({ threshold: 2, owners }), safe)).to.not.be
       .rejected;
   });
