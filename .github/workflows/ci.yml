@@ -2,11 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # main y cualquier rama de trabajo bajo cursor/. El filtro ya no es una sola rama de ensayo.
+    branches:
+      - main
+      - "cursor/**"
+  # Sin lista de bases fijas: el chequeo corre en cada pull request, sea cual sea la rama destino.
   pull_request:
-    # El PR de auditoría apunta a la rama de ensayo, no a main. El chequeo
-    # completo tiene que correr ahí también. main sigue igual.
-    branches: [main, cursor/scans-sepolia-3d2a]
+    branches:
+      - "**"
 
 permissions:
   contents: read

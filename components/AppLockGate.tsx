@@ -1115,12 +1115,10 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
 
   const setup = needsSetup;
   const accountOnPhone = hasPassword;
-  const welcomeStage =
-    setup && setupStage === 'welcome' && !sessionReady && !accountOnPhone;
+  const welcomeStage = setup && setupStage === 'welcome' && !sessionReady && !accountOnPhone;
   const phraseRevealStage = setup && setupStage === 'phraseReveal' && !sessionReady;
   const credentialsStage = setup && setupStage === 'credentials' && !sessionReady;
-  const publicIdentityStage =
-    setup && setupStage === 'publicIdentity' && !sessionReady;
+  const publicIdentityStage = setup && setupStage === 'publicIdentity' && !sessionReady;
   const entryActions = welcomeActions(accountOnPhone, deviceClaimed);
   const canCreateOnDevice = welcomeShowsCreate(accountOnPhone, deviceClaimed);
   const restoreStage =
@@ -1156,11 +1154,11 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
                       ? t('publicIdentityTitle')
                       : phraseRevealStage
                         ? t('createPhrase')
-                          : credentialsStage
+                        : credentialsStage
                           ? t('createCredentialsTitle')
                           : askingSignIn
-                              ? t('signIn')
-                              : t('lockUnlock')}
+                            ? t('signIn')
+                            : t('lockUnlock')}
             </AppText>
             <AppText style={[styles.lead, { color: colors.textMuted }]}>
               {sessionTaken
@@ -1184,19 +1182,19 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
                           : credentialsStage
                             ? t('createCredentialsLead')
                             : askingSignIn && !signInExtra
-                                ? t('signInLead')
-                                : lockMs > 0
-                                  ? t(
-                                      lockWaitCopy(lockMs)?.key || 'lockCooldown',
-                                      lockWaitCopy(lockMs)?.vars
-                                    )
-                                  : unlockMode === 'password'
-                                    ? t('lockUnlockLeadPassword')
-                                    : unlockMode === 'authenticator'
-                                      ? t('lockUnlockLeadAuth')
-                                      : unlockMode === 'biometric'
-                                        ? t('lockBiometric')
-                                        : t('lockUnlockLead')}
+                              ? t('signInLead')
+                              : lockMs > 0
+                                ? t(
+                                    lockWaitCopy(lockMs)?.key || 'lockCooldown',
+                                    lockWaitCopy(lockMs)?.vars
+                                  )
+                                : unlockMode === 'password'
+                                  ? t('lockUnlockLeadPassword')
+                                  : unlockMode === 'authenticator'
+                                    ? t('lockUnlockLeadAuth')
+                                    : unlockMode === 'biometric'
+                                      ? t('lockBiometric')
+                                      : t('lockUnlockLead')}
             </AppText>
             {!phraseRevealStage &&
             !credentialsStage &&
@@ -1220,10 +1218,7 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
                 ))}
               </View>
             ) : null}
-            {!setup &&
-            !sessionReady &&
-            (!askingSignIn || signInExtra) &&
-            unlockMode === 'pin' ? (
+            {!setup && !sessionReady && (!askingSignIn || signInExtra) && unlockMode === 'pin' ? (
               <View style={styles.dots}>
                 {Array.from({ length: PIN_LENGTH }).map((_, index) => (
                   <View
@@ -1990,10 +1985,7 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             </TouchableOpacity>
           ) : null}
 
-          {!setup &&
-          !sessionReady &&
-          (!askingSignIn || signInExtra) &&
-          hasPassword ? (
+          {!setup && !sessionReady && (!askingSignIn || signInExtra) && hasPassword ? (
             <TouchableOpacity
               onPress={() => {
                 setAskingSignIn(false);
@@ -2013,10 +2005,7 @@ export const AppLockGate: React.FC<AppLockGateProps> = ({ children }) => {
             </TouchableOpacity>
           ) : null}
 
-          {!setup &&
-          !sessionReady &&
-          (!askingSignIn || signInExtra) &&
-          unlockMode === 'pin' ? (
+          {!setup && !sessionReady && (!askingSignIn || signInExtra) && unlockMode === 'pin' ? (
             <View style={styles.pad}>
               {KEYS.map((key, index) => (
                 <TouchableOpacity

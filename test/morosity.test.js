@@ -260,4 +260,57 @@ describe('QuatriviumCredit - Morosity', function () {
     expect(await contract.reputacion(user.address)).to.equal(rep);
     expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(0n);
   });
+
+  async function prestarNivel(harness, nivel) {
+    const { token, contract, owner, user, tokenAddr, contractAddr } = await deployProtocol({
+      harness,
+    });
+    await seedPool(token, contract, owner, '500');
+    await registerAndFund(token, contract, user);
+    if (nivel > 1) await contract.forceNivel(user.address, nivel);
+    await contract.connect(user).solicitarPrestamo(tokenAddr, 0);
+    const due = Number((await contract.usuarios(user.address)).vencimiento);
+    const progreso = await contract.obtenerProgresoUsuario(user.address);
+    return { token, contract, user, tokenAddr, contractAddr, due, nivel: progreso[0] };
+  }
+
+  it('paying in full on day 45 without a prior mark takes 200 plus 150 per level', async () => {
+    const { token, contract, user, tokenAddr, contractAddr, due, nivel } = await prestarNivel(
+      true,
+      4
+    );
+    expect(nivel).to.equal(4n);
+    expect(await contract.esMoroso(user.address)).to.equal(false);
+    const antes = await contract.reputacion(user.address);
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 45 * 24 * 3600]);
+    const debt = await contract.obtenerDeuda(user.address);
+    await token.mint(user.address, debt.total);
+    await token.connect(user).approve(contractAddr, ethers.MaxUint256);
+    await contract.connect(user).pagarPrestamo(tokenAddr, debt.total);
+    const quita = 200n + 150n * nivel;
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(quita);
+    expect(await contract.reputacion(user.address)).to.equal(antes > quita ? antes - quita : 0n);
+    expect(await contract.prestamosMorosos(user.address)).to.equal(1n);
+    expect(await contract.esMoroso(user.address)).to.equal(false);
+  });
+
+  it('marking mora on day 45 before repayment charges the same total once', async () => {
+    const { token, contract, user, tokenAddr, contractAddr, due, nivel } = await prestarNivel(
+      true,
+      4
+    );
+    await ethers.provider.send('evm_setNextBlockTimestamp', [due + 45 * 24 * 3600]);
+    await contract.marcarMorosoSiVencido(user.address);
+    const quita = 200n + 150n * nivel;
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(quita);
+    expect(await contract.prestamosMorosos(user.address)).to.equal(1n);
+    expect(await contract.esMoroso(user.address)).to.equal(true);
+    const debt = await contract.obtenerDeuda(user.address);
+    await token.mint(user.address, debt.total);
+    await token.connect(user).approve(contractAddr, ethers.MaxUint256);
+    await contract.connect(user).pagarPrestamo(tokenAddr, debt.total);
+    expect(await contract.penalizacionesAcumuladas(user.address)).to.equal(quita);
+    expect(await contract.prestamosMorosos(user.address)).to.equal(1n);
+    expect(await contract.esMoroso(user.address)).to.equal(false);
+  });
 });
